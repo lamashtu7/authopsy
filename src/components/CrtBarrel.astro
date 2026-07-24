@@ -1,5 +1,5 @@
 ---
-/** SVG barrel distortion + dik duran hafif açılı Windows tarzı imleç + BASİT VE HIZLI GEÇİŞ. */
+/** SVG barrel distortion + dik duran hafif açılı Windows tarzı imleç + HAFİF BLUR + HAREKETLİ SCANLINES + HIZLI GEÇİŞ. */
 ---
 
 <svg
@@ -10,6 +10,9 @@
 >
   <defs></defs>
 </svg>
+
+<!-- Hareketli Tarama Çizgileri (Scanlines) - Bloggerın mantığıyla uyarlandı -->
+<div id="crt-scanlines" aria-hidden="true"></div>
 
 <!-- Basit Geçiş Katmanı -->
 <div id="page-click-glitch" aria-hidden="true">
@@ -46,6 +49,49 @@
     text-shadow: 0 0 6px rgba(0, 255, 102, 0.75), 0 0 1px rgba(0, 255, 102, 0.9) !important;
   }
 
+  /* --- KAVİS VE PHOSPHOR BLUR (Safari/iOS GPU Zorlama Eklendi) --- */
+  .crt-barrel-active {
+    /* Hem kavis SVG'si çalışır hem de 0.4px blur ile gerçekçi piksel kanaması yaratır */
+    -webkit-filter: url("#crt-barrel-distort") blur(0.4px) !important;
+    filter: url("#crt-barrel-distort") blur(0.4px) !important;
+    
+    /* Safari WebKit GPU Zorlama */
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    -webkit-perspective: 1000;
+    perspective: 1000;
+    will-change: filter, transform;
+  }
+
+  /* --- ADAM'IN SCANLINE KODUNUN ŞEFFAF / GELİŞMİŞ HALİ --- */
+  #crt-scanlines {
+    position: fixed;
+    inset: 0;
+    z-index: 9999990; /* Geçiş katmanının hemen altında */
+    pointer-events: none; /* Tıklamaları engellemez */
+    
+    /* Blogdaki mantık: Saydamdan hafif siyaha geçiş */
+    background: linear-gradient(
+      to bottom, 
+      rgba(0, 0, 0, 0) 50%, 
+      rgba(0, 0, 0, 0.15) 50%
+    );
+    
+    /* 4 pikselde bir kendini tekrar eden çizgiler */
+    background-size: 100% 4px; 
+    
+    /* Adamın animasyon mantığı (Aşağı doğru kesintisiz kayma) */
+    animation: scrollScanlines 12s linear infinite;
+    mix-blend-mode: multiply; /* Sadece altındaki renkleri hafif koyulaştırır */
+  }
+
+  @keyframes scrollScanlines {
+    from { background-position: 0 0; }
+    to { background-position: 0 400px; } /* 4px'in tam katı olmalı (100 döngü) ki sekme yapmasın */
+  }
+
   /* --- ÇOK BASİT VE HIZLI GEÇİŞ EFEKTİ --- */
   #page-click-glitch {
     position: fixed;
@@ -64,7 +110,6 @@
     inset: 0;
     background: #000000;
     opacity: 0;
-    /* 150ms'de anında siyaha döner */
     transition: opacity 0.15s ease-out; 
   }
 

@@ -84,11 +84,12 @@ import { SITE_TITLE, NAV_LINKS as links } from "@/consts";
     private MAX_POLYPHONY: number = 2;
 
     constructor() {
+      // BURASI DÜZELTİLDİ: Ses yollarının başına /authopsy eklendi!
       this.sounds = [
-        new Audio('/sounds/keyboard1.mp3'),
-        new Audio('/sounds/keyboard2.mp3'),
-        new Audio('/sounds/keyboard3.mp3'),
-        new Audio('/sounds/keyboard4.mp3')
+        new Audio('/authopsy/sounds/keyboard1.mp3'),
+        new Audio('/authopsy/sounds/keyboard2.mp3'),
+        new Audio('/authopsy/sounds/keyboard3.mp3'),
+        new Audio('/authopsy/sounds/keyboard4.mp3')
       ];
 
       this.sounds.forEach(snd => snd.volume = 0.15);
