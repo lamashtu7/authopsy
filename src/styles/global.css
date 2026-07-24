@@ -1,17 +1,44 @@
+/* 1. Şablonun Kendi Fontu (Sadece Başlıklar İçin) */
 @font-face {
-  font-family: "VCR";
-  src: url("/fonts/VCRosdNEUE.ttf") format("truetype");
+  font-family: "VT220";
+  src: url("/fonts/vt220.ttf") format("truetype");
   font-style: normal;
   font-display: swap;
 }
+
+/* 2. Senin Yeni Fontun - NORMAL */
+@font-face {
+  font-family: "DejaVu Sans Mono";
+  src: url("/fonts/DejaVuSansMono.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 3. Senin Yeni Fontun - KALIN (Bold) */
+@font-face {
+  font-family: "DejaVu Sans Mono";
+  src: url("/fonts/DejaVuSansMono-Bold.ttf") format("truetype");
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* --- UYGULAMA ALANI --- */
+
 body {
-  font-family: "VCR", monospace !important;
+  font-family: "DejaVu Sans Mono", monospace !important;
+  line-height: 1.6;
+  background-color: #0a0f0d !important;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: "VT220", monospace !important;
 }
 
 pre,
 code {
-  font-family: "VCR", monospace !important;
-  font-weight: 100;
+  font-family: "DejaVu Sans Mono", monospace !important;
 }
 
 ::selection {
@@ -40,11 +67,158 @@ img,
   -webkit-user-drag: none;
 }
 
+/* ASCII ARKA PLANI GİZLEME KODU */
 .hero-bg {
+  display: none !important;
   z-index: -1;
   width: 100vw;
   word-wrap: break-word;
   opacity: 0.02;
   font-size: 3rem;
   user-select: none;
+}
+
+/* --- CRT BARREL DISTORTION & OVERLAY KATMANLARI --- */
+
+:root {
+  --crt-green: #00ff66;
+  --crt-bg: #030805;
+}
+
+body.crt-scroll-lock {
+  overflow: hidden;
+}
+
+.crt-filter-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Scroll konteyneri: filter burada uygulanır, transform/perspective yok */
+#crt-viewport {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background-color: var(--crt-bg);
+  color: var(--crt-green);
+  text-shadow: 0 0 4px rgba(0, 255, 102, 0.3);
+}
+
+#crt-viewport.crt-barrel-active {
+  filter: url("#crt-barrel-distort");
+}
+
+body {
+  background-color: var(--crt-bg) !important;
+  color: var(--crt-green) !important;
+}
+
+#crt-viewport a,
+#crt-viewport span,
+#crt-viewport h1,
+#crt-viewport h2,
+#crt-viewport h3,
+#crt-viewport p {
+  color: var(--crt-green) !important;
+}
+
+/*
+ * Efekt katmanı #crt-viewport DIŞINDA tutulmalı.
+ * filter/transform ata üzerinde fixed öğeleri scroll konteynerine kilitler.
+ */
+#crt-screen-fx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 99999;
+  overflow: hidden;
+}
+
+.crt-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at center,
+      transparent 72%,
+      rgba(0, 0, 0, 0.32) 95%,
+      rgba(0, 0, 0, 0.58) 100%
+    ),
+    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%);
+  background-size: 100% 100%, 100% 4px;
+}
+
+@keyframes noiseAnimation {
+  0% {
+    background-position: 0 0;
+  }
+  50% {
+    background-position: -200px -200px;
+  }
+  100% {
+    background-position: 200px 200px;
+  }
+}
+
+.crt-noise {
+  position: absolute;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  background: transparent
+    url('data:image/svg+xml;utf8,<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><filter id="noiseFilter"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%25" height="100%25" filter="url(%23noiseFilter)" opacity="0.04"/></svg>');
+  animation: noiseAnimation 0.5s steps(4) infinite;
+}
+
+@keyframes subtleGlitch {
+  0%,
+  100% {
+    opacity: 0.03;
+    transform: translateX(0);
+  }
+  92% {
+    opacity: 0.03;
+    transform: translateX(0);
+  }
+  94% {
+    opacity: 0.12;
+    transform: translateX(-3px);
+  }
+  96% {
+    opacity: 0.02;
+    transform: translateX(4px);
+  }
+  98% {
+    opacity: 0.08;
+    transform: translateX(-1px);
+  }
+}
+
+.crt-glitch-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 255, 102, 0.05),
+    transparent,
+    rgba(255, 255, 255, 0.03)
+  );
+  animation: subtleGlitch 6s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt-noise,
+  .crt-glitch-bg {
+    animation: none;
+  }
 }

@@ -9,32 +9,69 @@ const { title, pubDate, updatedDate, heroImage } = Astro.props;
 ---
 
 <Layout>
-  <article class="pb-10 grid place-items-center grid-cols-1">
-    <div class="w-full grid place-items-center my-10 px-10 overflow-x-hidden">
-      {
-        heroImage && (
-          <img src={heroImage} alt="hero-image" class="rounded-2xl" />
-        )
-      }
-    </div>
-    <div
-      class="prose !max-w-[90vw] overflow-x-hidden !break-words brightness-110 prose-img:scale-90 prose-img:rounded-2xl prose-invert prose-hr:border-white prose-hr:bg-white px-4 md:px-0 md:max-w-4xl"
-    >
-      <div>
-        <div>
-          <FormattedDate date={pubDate} />
-          {
-            updatedDate && (
-              <div class="last-updated-on">
-                Last updated on <FormattedDate date={updatedDate} />
-              </div>
-            )
-          }
+  <article class="pb-10 pt-6 grid place-items-center grid-cols-1 px-4 sm:px-6">
+    
+    <!-- Ana Terminal Penceresi (Arkası %85 Siyah Dikdörtgen) -->
+    <div class="w-full max-w-[90vw] md:max-w-4xl bg-black/85 border-2 border-dashed border-[#1a9955] relative shadow-[0_0_20px_rgba(0,0,0,0.8)]">
+      
+      <!-- Üst Bar (Terminal Title Bar) -->
+      <div class="flex items-center justify-between px-4 py-2 bg-[#00ff66]/10 border-b-2 border-dashed border-[#1a9955]">
+        <div class="text-[#00ff66] font-mono text-[10px] sm:text-xs uppercase opacity-80">
+          root@authopsy:~{Astro.url.pathname}
         </div>
-        <h1>{title}</h1>
-        <hr />
+        <div class="text-[#00ff66] font-mono text-[10px] sm:text-xs opacity-80 tracking-widest hidden sm:block">
+          [ _ ] [ □ ] [ X ]
+        </div>
       </div>
-      <slot />
+
+      <!-- İçerik Gövdesi -->
+      <div class="p-5 sm:p-8 md:p-10">
+        
+        <!-- Hero Image (Yuvarlak köşeleri sildik, yerine sanal bir çerçeve ekledik) -->
+        {
+          heroImage && (
+            <div class="w-full mb-8 border border-[#1a9955]/50 p-1 bg-black">
+              <img src={heroImage} alt="hero-image" class="w-full h-auto opacity-90" />
+            </div>
+          )
+        }
+
+        <!-- 
+          Markdown İçeriği (Prose) 
+          Tailwind Typography eklentisini manipüle ediyoruz:
+          - Linkler yeşil olacak
+          - Çizgiler yeşil kesik olacak
+          - Resimlerin kenarları keskin olacak
+        -->
+        <div class="prose prose-invert max-w-none overflow-x-hidden !break-words brightness-110 
+          prose-img:border prose-img:border-[#1a9955]/50 prose-img:p-1 prose-img:bg-black prose-img:rounded-none
+          prose-hr:border-[#1a9955]/50 prose-a:text-[#00ff66] hover:prose-a:text-white prose-a:transition-colors
+          prose-headings:text-white prose-code:text-[#00ff66]">
+          
+          <!-- Başlık ve Terminal Meta Verileri -->
+          <div class="mb-10 font-mono">
+            <h1 class="text-2xl md:text-4xl font-bold text-white mb-6 mt-0">
+              <span class="text-[#00ff66]/70 mr-2">></span>{title}
+            </h1>
+            
+            <div class="text-[10px] sm:text-xs text-[#00ff66]/60 border-l-2 border-[#1a9955]/50 pl-4 space-y-1">
+              <div><span class="text-white/40">POST_DATE :</span> <FormattedDate date={pubDate} /></div>
+              {
+                updatedDate && (
+                  <div><span class="text-white/40">SYS_UPDATE:</span> <FormattedDate date={updatedDate} /></div>
+                )
+              }
+              <div><span class="text-white/40">STATUS    :</span> [DECRYPTED]</div>
+            </div>
+          </div>
+
+          <!-- Asıl Makale Yazıları (Fontu okunabilirlik için temiz bıraktık) -->
+          <div class="text-gray-300 tracking-wide leading-relaxed">
+            <slot />
+          </div>
+
+        </div>
+      </div>
     </div>
   </article>
 </Layout>

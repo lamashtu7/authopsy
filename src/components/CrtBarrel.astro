@@ -1,0 +1,236 @@
+---
+/** SVG barrel distortion + dik duran hafif açılı Windows tarzı imleç + BASİT VE HIZLI GEÇİŞ. */
+---
+
+<svg
+  id="crt-barrel-defs"
+  class="crt-filter-defs"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs></defs>
+</svg>
+
+<!-- Basit Geçiş Katmanı -->
+<div id="page-click-glitch" aria-hidden="true">
+  <div class="simple-fade"></div>
+</div>
+
+<style is:global>
+  :root {
+    --crt-cursor-green: #00ff66;
+    --crt-cursor-dim: #1a9955;
+    --crt-cursor-hot: #66ffb2;
+
+    --crt-cursor-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M2 2L3.3 14.8L6.2 11.6L9.1 17.2L10.6 16.4L7.7 10.8L11.7 10.8Z' fill='%2300ff66' stroke='%23000000' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2, auto;
+    --crt-cursor-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M2 2L3.3 14.8L6.2 11.6L9.1 17.2L10.6 16.4L7.7 10.8L11.7 10.8Z' fill='%2366ffb2' stroke='%23000000' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2, pointer;
+    --crt-cursor-active: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M2 2L3.3 14.8L6.2 11.6L9.1 17.2L10.6 16.4L7.7 10.8L11.7 10.8Z' fill='%2300ff66' opacity='0.7' stroke='%23000000' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2, pointer;
+  }
+
+  html, body, #crt-viewport, #crt-screen-fx {
+    cursor: var(--crt-cursor-default) !important;
+  }
+
+  a, button, [role="button"], label[for], summary, .crt-interactive, #logo {
+    cursor: var(--crt-cursor-hover) !important;
+  }
+
+  a:active, button:active, [role="button"]:active, .crt-interactive:active {
+    cursor: var(--crt-cursor-active) !important;
+  }
+
+  #crt-viewport a:not(.no-crt-hover):hover,
+  #crt-viewport button:hover,
+  #crt-viewport [role="button"]:hover,
+  #crt-viewport .crt-interactive:hover {
+    text-shadow: 0 0 6px rgba(0, 255, 102, 0.75), 0 0 1px rgba(0, 255, 102, 0.9) !important;
+  }
+
+  /* --- ÇOK BASİT VE HIZLI GEÇİŞ EFEKTİ --- */
+  #page-click-glitch {
+    position: fixed;
+    inset: 0;
+    z-index: 9999999;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  #page-click-glitch.trigger-glitch-anim {
+    visibility: visible;
+  }
+
+  .simple-fade {
+    position: absolute;
+    inset: 0;
+    background: #000000;
+    opacity: 0;
+    /* 150ms'de anında siyaha döner */
+    transition: opacity 0.15s ease-out; 
+  }
+
+  .trigger-glitch-anim .simple-fade {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  const MAP_SIZE = 512;
+  const BARREL_STRENGTH = 0.32;
+  const DISPLACE_SCALE = 160;
+  // Sadece 150ms bekleyip direkt sayfaya geçiyoruz
+  const GLITCH_MS = 150; 
+
+  function createBarrelMapDataUrl(): string {
+    const canvas = document.createElement("canvas");
+    canvas.width = MAP_SIZE;
+    canvas.height = MAP_SIZE;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return "";
+
+    const img = ctx.createImageData(MAP_SIZE, MAP_SIZE);
+
+    for (let y = 0; y < MAP_SIZE; y++) {
+      for (let x = 0; x < MAP_SIZE; x++) {
+        const u = x / (MAP_SIZE - 1);
+        const v = y / (MAP_SIZE - 1);
+        const nx = (u - 0.5) * 2;
+        const ny = (v - 0.5) * 2;
+        const r2 = nx * nx + ny * ny;
+        const factor = 1 + BARREL_STRENGTH * r2;
+        const srcU = 0.5 + (nx * factor) / 2;
+        const srcV = 0.5 + (ny * factor) / 2;
+        const offsetU = srcU - u;
+        const offsetV = srcV - v;
+        const i = (y * MAP_SIZE + x) * 4;
+        img.data[i] = Math.round(Math.min(255, Math.max(0, 128 + offsetU * 255)));
+        img.data[i + 1] = Math.round(Math.min(255, Math.max(0, 128 + offsetV * 255)));
+        img.data[i + 2] = 128;
+        img.data[i + 3] = 255;
+      }
+    }
+
+    ctx.putImageData(img, 0, 0);
+    return canvas.toDataURL("image/png");
+  }
+
+  function installBarrelFilter(dataUrl: string) {
+    const defsRoot = document.getElementById("crt-barrel-defs");
+    const defs = defsRoot?.querySelector("defs");
+    if (!defs) return;
+
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+
+    defs.innerHTML = `
+      <filter
+        id="crt-barrel-distort"
+        filterUnits="userSpaceOnUse"
+        x="0"
+        y="0"
+        width="${w}"
+        height="${h}"
+        color-interpolation-filters="sRGB"
+      >
+        <feImage href="${dataUrl}" preserveAspectRatio="none" x="0" y="0" width="${w}" height="${h}" result="barrelMap" />
+        <feDisplacementMap in="SourceGraphic" in2="barrelMap" scale="${DISPLACE_SCALE}" xChannelSelector="R" yChannelSelector="G" />
+      </filter>`;
+  }
+
+  function applyBarrelFilter(viewport: HTMLElement, dataUrl: string) {
+    installBarrelFilter(dataUrl);
+
+    viewport.classList.remove("crt-barrel-active");
+    viewport.style.filter = "none";
+    void viewport.offsetHeight;
+
+    const preload = new Image();
+    preload.onload = () => {
+      viewport.style.filter = "";
+      viewport.classList.add("crt-barrel-active");
+    };
+    preload.onerror = () => {
+      viewport.classList.remove("crt-barrel-active");
+    };
+    preload.src = dataUrl;
+  }
+
+  function initCrtBarrel() {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const viewport = document.getElementById("crt-viewport");
+
+    if (!viewport) return;
+
+    if (reducedMotion) {
+      viewport.classList.remove("crt-barrel-active");
+      viewport.style.filter = "";
+      document.body.classList.remove("crt-scroll-lock");
+      return;
+    }
+
+    applyBarrelFilter(viewport, createBarrelMapDataUrl());
+    document.body.classList.add("crt-scroll-lock");
+  }
+
+  function playClickGlitch(): Promise<void> {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) return Promise.resolve();
+
+    const overlay = document.getElementById("page-click-glitch");
+    if (!overlay) return Promise.resolve();
+
+    overlay.classList.remove("trigger-glitch-anim");
+    void overlay.offsetWidth;
+    overlay.classList.add("trigger-glitch-anim");
+
+    return new Promise((resolve) => {
+      window.setTimeout(() => {
+        overlay.classList.remove("trigger-glitch-anim");
+        resolve();
+      }, GLITCH_MS);
+    });
+  }
+
+  function isInternalNavLink(link: HTMLAnchorElement): boolean {
+    if (!link.href || link.target || link.hasAttribute("download")) return false;
+    if (link.origin !== window.location.origin) return false;
+    if (link.pathname === window.location.pathname && link.hash === "") return false;
+    return true;
+  }
+
+  function bindNavGlitch() {
+    document.removeEventListener("click", onNavClick);
+    document.addEventListener("click", onNavClick);
+  }
+
+  async function onNavClick(event: MouseEvent) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const link = target.closest("a");
+    if (!(link instanceof HTMLAnchorElement) || !isInternalNavLink(link)) return;
+
+    event.preventDefault();
+
+    await playClickGlitch(); // Sadece 150ms hafif siyahı bekler
+
+    try {
+      const { navigate } = await import("astro:transitions/client");
+      navigate(link.href);
+    } catch {
+      window.location.assign(link.href);
+    }
+  }
+
+  initCrtBarrel();
+  bindNavGlitch();
+  document.addEventListener("astro:page-load", () => {
+    initCrtBarrel();
+    bindNavGlitch();
+  });
+
+  let resizeTimer: ReturnType<typeof setTimeout>;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(initCrtBarrel, 150);
+  });
+</script>

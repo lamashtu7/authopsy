@@ -2,41 +2,62 @@
 import { SITE_TITLE, NAV_LINKS as links } from "@/consts";
 ---
 
-<nav class="w-full !z-[9999] py-5 px-4 bg-black/90 backdrop-blur-sm">
-  <div
-    class="w-full grid gap-4 md:px-5 place-items-center grid-cols-1 md:flex md:justify-between md:px-4"
-  >
-    <a href="/">
-      <div
-        id="logo"
-        class="pt-2 pb-1 !grid !place-items-center select-none leading-none hover:bg-black bg-white scale-110 hover:text-white text-black px-4 transition-all ease-in-out"
+<!-- Kirli Cam Navbar + Entegre Arama + Kuyruk Kırpıcılı Net Ses Motoru -->
+<nav class="w-full !z-[9999] py-3 px-4 bg-black/50 backdrop-blur-md border-b border-dashed border-[#1a9955] shadow-[0_4px_30px_rgba(0,0,0,0.5)] transition-all duration-300">
+  <div class="w-full max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
+    
+    <!-- SOL TARAF: Sade Rozet Mute Butonu + Terminal Arama Barı -->
+    <div class="relative w-full lg:w-[480px] bg-black border border-[#1a9955] px-3 py-2 flex items-center gap-3 shadow-[0_0_10px_rgba(0,255,102,0.1)] focus-within:border-[#00ff66] transition-all">
+      
+      <!-- MUTE BUTONU -->
+      <button 
+        id="sound-toggle-btn" 
+        type="button"
+        class="font-mono text-[11px] px-2 py-0.5 border bg-black transition-colors select-none shrink-0 cursor-pointer z-10 text-[#00ff66] border-[#1a9955] hover:border-[#00ff66] hover:bg-[#00ff66]/10"
+        title="Toggle Audio Effects"
       >
-        {SITE_TITLE}
+        [SFX: ON]
+      </button>
+
+      <!-- Komut Öneki -->
+      <span class="text-[#00ff66] font-mono text-xs select-none shrink-0">
+        grep $
+      </span>
+
+      <!-- Arama Inputu -->
+      <input 
+        type="text" 
+        id="navbar-search-input"
+        placeholder="search posts..." 
+        class="flex-1 bg-transparent text-white font-mono text-xs focus:outline-none placeholder:text-gray-600 tracking-wider min-w-0"
+        autocomplete="off"
+        spellcheck="false"
+      />
+
+      <!-- Canlı Arama Sonuç Kutusu -->
+      <div id="navbar-search-results" class="hidden absolute top-full left-0 right-0 mt-1 bg-black/95 border border-[#1a9955] p-2 font-mono text-xs space-y-1 max-h-60 overflow-y-auto z-50 shadow-[0_0_20px_rgba(0,255,102,0.2)]">
+        <!-- JS dolduracak -->
       </div>
-    </a>
-    <div class="flex flex-wrap gap-4 md:pr-5">
-      <div class="hidden md:block">/</div>
+    </div>
+    
+    <!-- SAĞ TARAF: Menü Linkleri -->
+    <div class="flex flex-wrap gap-2 md:gap-4 items-center font-mono text-sm">
+      <div class="hidden md:block text-[#1a9955] opacity-50">/</div>
       {
         links.map((link) => {
-          const href =
-            link.href ?? link.title.toLowerCase().replaceAll(" ", "-");
-          const pathname = Astro.url.pathname.replace(
-            import.meta.env.BASE_URL,
-            "",
-          );
+          const href = link.href ?? link.title.toLowerCase().replaceAll(" ", "-");
+          const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, "");
           const subpath = pathname.match(/[^\/]+/g);
-          const isActive =
-            href === pathname || href === "/" + (subpath?.[0] || "");
+          const isActive = href === pathname || href === "/" + (subpath?.[0] || "");
           return (
             <>
               <a
-                class:list={[{ "bg-white text-black": isActive }]}
-                class="hover:bg-white hover:text-black transition-all ease-in-out px-2 max-w-fit"
+                class={`nav-link-item transition-all duration-200 px-3 py-1 border border-transparent hover:border-[#00ff66] hover:bg-[#00ff66]/10 hover:text-[#00ff66] hover:shadow-[0_0_10px_rgba(0,255,102,0.2)] ${isActive ? 'active-link' : 'text-gray-400'}`}
                 href={`/${href}`}
               >
-                <div>{link.title}</div>
+                {link.title}
               </a>
-              <div class="hidden md:block">/</div>
+              <div class="hidden md:block text-[#1a9955] opacity-50 last:hidden">/</div>
             </>
           );
         })
@@ -45,16 +66,203 @@ import { SITE_TITLE, NAV_LINKS as links } from "@/consts";
   </div>
 </nav>
 
+<style is:global>
+  .active-link {
+    color: #00ff66 !important;
+    background-color: rgba(0, 255, 102, 0.1) !important;
+    border-color: #00ff66 !important;
+    box-shadow: 0 0 10px rgba(0, 255, 102, 0.2);
+    text-shadow: 0 0 5px rgba(0, 255, 102, 0.5);
+  }
+</style>
+
 <script>
-  window.addEventListener("scroll", () => {
-    const logo = document.getElementById("logo");
-    if (!logo) return;
-    if (window.scrollY > 100) {
-      logo.className =
-        "pt-2 pb-1 !grid !place-items-center select-none leading-none hover:bg-white bg-black scale-100 hover:text-black text-white px-4 transition-all ease-in-out";
-    } else {
-      logo.className =
-        "pt-2 pb-1 !grid !place-items-center select-none leading-none hover:bg-black bg-white scale-110 hover:text-white text-black px-4 transition-all ease-in-out";
+  class SoundManager {
+    private sounds: HTMLAudioElement[] = [];
+    private isMuted: boolean = false;
+    private activeSounds: { audio: HTMLAudioElement; timestamp: number }[] = [];
+    private MAX_POLYPHONY: number = 2;
+
+    constructor() {
+      this.sounds = [
+        new Audio('/sounds/keyboard1.mp3'),
+        new Audio('/sounds/keyboard2.mp3'),
+        new Audio('/sounds/keyboard3.mp3'),
+        new Audio('/sounds/keyboard4.mp3')
+      ];
+
+      this.sounds.forEach(snd => snd.volume = 0.15);
+
+      const savedMute = localStorage.getItem('authopsy_muted');
+      if (savedMute !== null) {
+        this.isMuted = savedMute === 'true';
+      }
+      this.updateButtonUI();
     }
-  });
+
+    public toggleMute(): boolean {
+      this.isMuted = !this.isMuted;
+      localStorage.setItem('authopsy_muted', String(this.isMuted));
+      this.updateButtonUI();
+      return this.isMuted;
+    }
+
+    private updateButtonUI() {
+      const btn = document.getElementById("sound-toggle-btn");
+      if (btn) {
+        if (this.isMuted) {
+          btn.textContent = "[SFX: OFF]";
+          btn.className = "font-mono text-[11px] px-2 py-0.5 border bg-black transition-colors select-none shrink-0 cursor-pointer z-10 text-gray-500 border-gray-700 hover:border-gray-500";
+        } else {
+          btn.textContent = "[SFX: ON]";
+          btn.className = "font-mono text-[11px] px-2 py-0.5 border bg-black transition-colors select-none shrink-0 cursor-pointer z-10 text-[#00ff66] border-[#1a9955] hover:border-[#00ff66] hover:bg-[#00ff66]/10";
+        }
+      }
+    }
+
+    public playTypeSound() {
+      if (this.isMuted) return;
+      const index = Math.random() < 0.5 ? 0 : 2;
+      this.playSoundClone(this.sounds[index], false);
+    }
+
+    public playThockSound() {
+      if (this.isMuted) return;
+      const index = Math.random() < 0.5 ? 1 : 3;
+      this.playSoundClone(this.sounds[index], true);
+    }
+
+    private fadeOutAndStop(audio: HTMLAudioElement) {
+      if (audio.paused) return;
+      let vol = audio.volume;
+      const step = vol / 3;
+      const interval = setInterval(() => {
+        vol -= step;
+        if (vol <= 0) {
+          audio.volume = 0;
+          audio.pause();
+          audio.currentTime = 0;
+          clearInterval(interval);
+        } else {
+          audio.volume = vol;
+        }
+      }, 10);
+    }
+
+    private playSoundClone(audio: HTMLAudioElement, isHeavy: boolean) {
+      try {
+        const clone = audio.cloneNode() as HTMLAudioElement;
+        const baseVol = isHeavy ? 0.16 : 0.11;
+        clone.volume = Math.max(0.04, baseVol * (0.85 + Math.random() * 0.3));
+        clone.playbackRate = 1.15 + Math.random() * 0.25;
+
+        const now = performance.now();
+
+        this.activeSounds = this.activeSounds.filter(item => !item.audio.ended);
+
+        if (this.activeSounds.length >= this.MAX_POLYPHONY) {
+          const oldest = this.activeSounds.shift();
+          if (oldest) {
+            this.fadeOutAndStop(oldest.audio);
+          }
+        }
+
+        clone.play().then(() => {
+          this.activeSounds.push({ audio: clone, timestamp: now });
+          
+          setTimeout(() => {
+            if (!clone.paused) {
+              this.fadeOutAndStop(clone);
+            }
+          }, 100);
+
+        }).catch(() => {});
+
+      } catch (e) {}
+    }
+  }
+
+  const soundManager = new SoundManager();
+
+  function initNavbarFeatures() {
+    const input = document.getElementById("navbar-search-input") as HTMLInputElement;
+    const resultsContainer = document.getElementById("navbar-search-results");
+    const muteBtn = document.getElementById("sound-toggle-btn");
+
+    if (muteBtn) {
+      muteBtn.onclick = (e) => {
+        e.preventDefault();
+        soundManager.toggleMute();
+      };
+    }
+
+    if (input) {
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" || e.key === "Enter" || e.key === " ") {
+          soundManager.playThockSound();
+        } else if (e.key.length === 1) {
+          soundManager.playTypeSound();
+        }
+      });
+
+      input.addEventListener("input", (e) => {
+        const query = (e.target as HTMLInputElement).value.toLowerCase().trim();
+        
+        if (query.length === 0) {
+          resultsContainer?.classList.add("hidden");
+          if (resultsContainer) resultsContainer.innerHTML = "";
+          return;
+        }
+
+        const cards = document.querySelectorAll(".blog-card");
+        const matches: { title: string; href: string; excerpt: string }[] = [];
+
+        cards.forEach((card) => {
+          const titleEl = card.querySelector("h2");
+          const excerptEl = card.querySelector("p");
+          const linkEl = card.getAttribute("href");
+
+          const title = titleEl ? titleEl.textContent || "" : "";
+          const excerpt = excerptEl ? excerptEl.textContent || "" : "";
+
+          if (title.toLowerCase().includes(query) || excerpt.toLowerCase().includes(query)) {
+            matches.push({
+              title: title.replace(/^>\s*/, "").trim(),
+              href: linkEl || "#",
+              excerpt: excerpt
+            });
+          }
+        });
+
+        if (resultsContainer) {
+          if (matches.length > 0) {
+            resultsContainer.classList.remove("hidden");
+            resultsContainer.innerHTML = matches.map(m => `
+              <a href="${m.href}" class="result-item block p-2 hover:bg-[#00ff66]/10 border-b border-dashed border-[#1a9955]/30 last:border-none transition-colors">
+                <div class="text-[#00ff66] font-bold">> ${m.title}</div>
+                <div class="text-gray-400 text-[10px] truncate">${m.excerpt}</div>
+              </a>
+            `).join("");
+            
+            // TIKLAMA SESLERİ (Thock) BURADAN KALDIRILDI, GLOBAL SİSTEM YAKALAYACAK
+
+          } else {
+            resultsContainer.classList.remove("hidden");
+            resultsContainer.innerHTML = `<div class="text-gray-500 p-2">[!] No matches found</div>`;
+          }
+        }
+      });
+    }
+
+    // TIKLAMA SESLERİ (Thock) BURADAN KALDIRILDI, GLOBAL SİSTEM YAKALAYACAK
+
+    document.addEventListener("click", (e) => {
+      if (input && resultsContainer && !input.contains(e.target as Node) && !resultsContainer.contains(e.target as Node)) {
+        resultsContainer.classList.add("hidden");
+      }
+    });
+  }
+
+  initNavbarFeatures();
+  document.addEventListener("astro:page-load", initNavbarFeatures);
 </script>

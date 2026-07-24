@@ -1,0 +1,219 @@
+---
+// Boot Sequence Bileşeni - Kesin Çözümlü Ses Entegrasyonu
+---
+
+<script is:inline>
+  if (sessionStorage.getItem('authopsy_booted') === 'true') {
+    document.documentElement.classList.add('skip-boot');
+  }
+</script>
+
+<div id="boot-screen" class="fixed inset-0 w-screen h-[100dvh] bg-black z-[9999999] text-[#00ff66] font-mono text-sm md:text-base p-4 sm:p-8 overflow-hidden flex flex-col justify-between box-border select-none">
+  <!-- Üst/Orta Alan: Yazıların Akacağı Yer -->
+  <div class="flex flex-col gap-1 w-full max-w-4xl whitespace-pre-wrap mt-auto crt-text-glow">
+    <div id="welcome-banner" class="mb-4 text-gray-400">
+      AUTHOPSY_OS v4.19 [Terminal Interface]<br/>
+      Type <span class="text-[#00ff66] font-bold">"boot"</span> to initialize system sequence...
+    </div>
+    <div id="boot-text" class="flex flex-col gap-1 w-full"></div>
+  </div>
+  
+  <!-- Alt Alan: Kullanıcının Komut Yazacağı İnteraktif Satır -->
+  <div id="boot-input-container" class="w-full max-w-4xl mt-4 flex items-center gap-2">
+    <span class="text-[#00ff66] crt-text-glow select-none">root@authopsy:~#</span>
+    <input 
+      type="text" 
+      id="boot-command-input" 
+      class="flex-1 bg-transparent text-[#00ff66] font-mono text-sm md:text-base focus:outline-none crt-text-glow caret-[#00ff66]"
+      autocomplete="off"
+      spellcheck="false"
+      autofocus
+    />
+  </div>
+</div>
+
+<style is:global>
+  /* Boot ekranı aktifken sayfanın kaydırılmasını ve esnemesini kesin olarak mühürle */
+  html:not(.skip-boot), body:not(.skip-boot) {
+    overflow: hidden !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    margin: 0 !important;
+  }
+
+  /* Boot bitene kadar asıl sitenin içeriğini tamamen gizle */
+  html:not(.skip-boot) header,
+  html:not(.skip-boot) main {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  
+  html.skip-boot #boot-screen {
+    display: none !important;
+  }
+
+  /* --- SIFIR GLITCH, SAF PARLAKLIK EFEKTİ --- */
+  body.trigger-retina-burn header,
+  body.trigger-retina-burn main {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    animation: smoothRetinaBurn 3.5s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+  }
+
+  @keyframes smoothRetinaBurn {
+    0% { 
+      opacity: 0;
+      filter: brightness(400%) saturate(200%) drop-shadow(0 0 20px #00ff66); 
+    }
+    5% {
+      opacity: 1;
+      filter: brightness(500%) saturate(150%) drop-shadow(0 0 30px #00ff66); 
+    }
+    100% { 
+      opacity: 1;
+      filter: brightness(100%) saturate(100%) drop-shadow(0 0 0px transparent); 
+    }
+  }
+</style>
+
+<style>
+  .boot-fade-out {
+    animation: bootFade 0.6s ease-out forwards;
+  }
+  
+  @keyframes bootFade {
+    0% { opacity: 1; }
+    100% { opacity: 0; visibility: hidden; }
+  }
+  
+  .crt-text-glow {
+    text-shadow: 0 0 4px rgba(0, 255, 102, 0.65), 0 0 1px rgba(0, 255, 102, 0.9);
+  }
+</style>
+
+<script>
+  // Fare tekerleği ve dokunma hareketlerini boot ekranındayken JS ile tamamen bloke et
+  window.addEventListener('wheel', (e) => {
+    if (!document.documentElement.classList.contains('skip-boot')) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  window.addEventListener('touchmove', (e) => {
+    if (!document.documentElement.classList.contains('skip-boot')) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  const bootLines = [
+    "AUTHOPSY BIOS (C) 2026, Core Infrastructure",
+    "INITIALIZING SECURE KERNEL v4.19...",
+    "RAM: 64432K OK",
+    "Checking NVRAM... OK",
+    "Mounting encrypted volumes........ [DONE]",
+    "NODE_CONNECT: IST-ANATOLIA........ [ESTABLISHED]",
+    "AUTH_USER: E.ELMACI............... [VERIFIED]",
+    "Decrypting lab access protocols... [OK]",
+    "Bypassing firewall................ [SUCCESS]",
+    "Loading graphical interface....... [READY]"
+  ];
+
+  function runBootSequence() {
+    const bootScreen = document.getElementById('boot-screen');
+    const bootText = document.getElementById('boot-text');
+    const welcomeBanner = document.getElementById('welcome-banner');
+    const bootInputContainer = document.getElementById('boot-input-container');
+    const commandInput = document.getElementById('boot-command-input') as HTMLInputElement;
+    
+    if (document.documentElement.classList.contains('skip-boot')) {
+      return;
+    }
+
+    if (!bootScreen || !bootText || !welcomeBanner || !bootInputContainer || !commandInput) return;
+    
+    document.body.style.overflow = 'hidden'; 
+    commandInput.focus();
+
+    bootScreen.addEventListener('click', () => {
+      commandInput.focus();
+    });
+
+    let hasStarted = false;
+
+    commandInput.addEventListener('keydown', (e) => {
+      if (hasStarted) return;
+
+      if (e.key === 'Enter') {
+        const val = commandInput.value.trim().toLowerCase();
+        
+        if (val === 'boot' || val === 'start' || val === 'run') {
+          hasStarted = true;
+          commandInput.disabled = true;
+          welcomeBanner.style.display = 'none';
+          bootInputContainer.style.display = 'none';
+
+          const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+          const startupAudio = new Audio(`${basePath}/sounds/startup.mp3`);
+          startupAudio.volume = 0.5;
+          
+          startupAudio.play().catch((err) => {
+            console.error("Startup audio playback error:", err);
+          });
+
+          let lineIndex = 0;
+          
+          function printLine() {
+            if (lineIndex < bootLines.length) {
+              const p = document.createElement('div');
+              p.textContent = bootLines[lineIndex];
+              bootText.appendChild(p);
+              lineIndex++;
+              
+              const delay = Math.random() * 200 + 70;
+              setTimeout(printLine, delay);
+            } else {
+              setTimeout(() => {
+                document.body.classList.add('trigger-retina-burn');
+                document.documentElement.classList.add('skip-boot'); 
+                
+                bootScreen.classList.add('boot-fade-out');
+                document.body.style.overflow = ''; 
+                sessionStorage.setItem('authopsy_booted', 'true'); 
+                
+                setTimeout(() => {
+                  bootScreen.remove();
+                }, 600);
+                
+                setTimeout(() => {
+                  document.body.classList.remove('trigger-retina-burn');
+                }, 4000);
+                
+              }, 800);
+            }
+          }
+          
+          printLine();
+        } else {
+          const errP = document.createElement('div');
+          errP.textContent = `zsh: command not found: ${val}. Type "boot" to start.`;
+          errP.className = "text-red-500 text-xs";
+          bootText.appendChild(errP);
+          commandInput.value = '';
+        }
+      }
+    });
+  }
+
+  runBootSequence();
+
+  document.addEventListener("astro:page-load", () => {
+    if (sessionStorage.getItem('authopsy_booted') === 'true') {
+      document.documentElement.classList.add('skip-boot');
+      const bootScreen = document.getElementById('boot-screen');
+      if (bootScreen) bootScreen.style.display = 'none';
+    }
+  });
+</script>

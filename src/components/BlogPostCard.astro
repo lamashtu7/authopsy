@@ -7,53 +7,72 @@ type Props = {
 };
 
 const { title, slug, excerpt, date } = Astro.props;
+
+// Tarihi terminal loglarına uygun hale getiriyoruz
+const formattedDate = date.toLocaleDateString("en-CA").replace(/-/g, '.'); 
 ---
 
-<div
-  class="w-full mx-auto bg-gradient-to-br relative pb-5 from-white/[0.001] to-white/[0.01] border-2 border-white rounded-lg overflow-hidden"
->
-  <div class="flex items-center justify-start px-4 py-2 bg-white/95">
-    <div class="flex space-x-2">
-      <div class="w-3 h-3 rounded-full bg-black"></div>
-      <div class="w-3 h-3 rounded-full bg-black"></div>
-      <div class="w-3 h-3 rounded-full bg-black"></div>
+<a href={`/blog/${slug}`} class="blog-card group block w-full relative bg-black/60 border-2 border-dashed border-[#1a9955] hover:border-solid hover:border-[#00ff66] transition-all duration-300 hover:shadow-[0_0_15px_rgba(0,255,102,0.3)]">
+  
+  <!-- Üst Bar (Terminal Title Bar) -->
+  <div class="flex items-center justify-between px-3 py-1.5 bg-[#00ff66]/10 border-b-2 border-dashed border-[#1a9955] group-hover:border-solid group-hover:border-[#00ff66] transition-all duration-300">
+    <div class="text-[#00ff66] font-mono text-[10px] sm:text-xs uppercase opacity-80 group-hover:opacity-100">
+      root@authopsy:~/posts/{slug}.md
+    </div>
+    <div class="text-[#00ff66] font-mono text-[10px] sm:text-xs opacity-80 tracking-widest hidden sm:block">
+      [ _ ] [ □ ] [ X ]
     </div>
   </div>
 
-  <div class="p-6 tracking-wider">
-    <a href={`/blog/${slug}`} class="block group">
-      <h2 class="text-xl font-medium text-white mb-2">
-        <span class="ba text-white/70 mr-2">❯</span>
-        {title}
-      </h2>
-      <p class="text-white font-medium tracking-widest text-sm mb-4">
-        [{
-          date.toLocaleDateString("en-us", {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
-          })
-        }]
-      </p>
-      <p class="text-white/80 text-sm font-thin mb-4 line-clamp-1">{excerpt}</p>
-      <p
-        class="text-white absolute bottom-4 font-medium inline-flex items-center group-hover:underline-offset-4 underline-offset-8 underline transition-all ease-in-out"
-      >
-        Read more
-        <svg
-          class="w-4 h-4 ml-2 transform group-hover:-translate-x-1 transition-transform"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-jine-join="round"
-            stroke-width={2}
-            d="M9 5l7 7-7 7"></path>
-        </svg>
-      </p>
-    </a>
+  <!-- İçerik Gövdesi -->
+  <div class="p-4 sm:p-5 font-mono tracking-wide">
+    
+    <!-- Teknik Meta Veriler -->
+    <div class="grid grid-cols-2 text-[10px] sm:text-xs text-[#00ff66]/60 mb-4 gap-y-1">
+      <div><span class="text-white/40">TIMESTAMP:</span> {formattedDate}</div>
+      <div><span class="text-white/40">STATUS   :</span> [DECRYPTED]</div>
+      <div><span class="text-white/40">AUTHOR   :</span> ROOT</div>
+      <div><span class="text-white/40">PERM     :</span> -rwxr-xr-x</div>
+    </div>
+
+    <!-- Başlık -->
+    <h2 class="text-lg sm:text-xl font-bold text-white group-hover:text-[#00ff66] transition-colors mb-3">
+      <span class="text-[#00ff66]/70 mr-1">></span> {title}
+    </h2>
+
+    <!-- Açıklama (Excerpt) -->
+    <p class="text-gray-400 text-sm font-light mb-5 line-clamp-2 border-l-2 border-[#1a9955]/50 pl-3 group-hover:border-[#00ff66] transition-colors">
+      {excerpt}
+    </p>
+
+    <!-- AKSİYON: Okuma Linki ve Yanıp Sönen İmleç -->
+    <div class="font-mono text-xs sm:text-sm flex items-center mt-2">
+      <!-- Metin kısmı -->
+      <span class="transition-colors duration-200" style="color: var(--cmd-color, #00ff66) !important;">
+        > ./execute_read.sh
+      </span>
+      
+      <!-- İMLEÇ KISMI: animate-pulse'u sildik, cmd-cursor class'ı verdik -->
+      <span class="cmd-cursor ml-1.5 w-2 sm:w-2.5 h-3.5 sm:h-4 bg-white opacity-0"></span>
+    </div>
+
   </div>
-</div>
+</a>
+
+<style>
+  /* Fare üzerine gelince metni beyaza zorlar */
+  .blog-card:hover {
+    --cmd-color: #ffffff !important;
+  }
+  
+  /* Fare üzerine gelince imleci gerçek bir terminal gibi küt küt ve hızlı yakıp söndürür */
+  .blog-card:hover .cmd-cursor {
+    animation: fastTerminalBlink 0.6s step-end infinite !important;
+  }
+
+  /* Yumuşak geçiş (fade) yok, tam beyazdan tam şeffaflığa sert geçiş yapar */
+  @keyframes fastTerminalBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+</style>

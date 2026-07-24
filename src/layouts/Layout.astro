@@ -2,8 +2,10 @@
 import type { CollectionEntry } from "astro:content";
 import BaseHead from "@/components/BaseHead.astro";
 import Navbar from "@/components/Navbar.astro";
-import Footer from "@/components/Footer.astro";
+import CrtBarrel from "@/components/CrtBarrel.astro";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/consts";
+import BootSequence from "@/components/BootSequence.astro";
+import CrtWires from "@/components/CrtWires.astro";
 
 const { title = SITE_TITLE, description = SITE_DESCRIPTION } = Astro.props;
 ---
@@ -13,9 +15,92 @@ const { title = SITE_TITLE, description = SITE_DESCRIPTION } = Astro.props;
     <BaseHead title={title} description={description} />
   </head>
 
-  <body class="bg-black text-white tracking-wide !overflow-x-hidden">
-    <header class="fixed top-0 w-screen z-[9999]"><Navbar /></header>
-    <main class="pt-28 md:pt-20"><slot /></main>
-    <footer class="w-screen bottom-0 overflow-x-hidden"><Footer /></footer>
+  <body class="tracking-wide !overflow-x-hidden">
+    <CrtBarrel />
+
+    <div id="crt-viewport" class="tracking-wide">
+      
+      <!-- BOOT EKRANI -->
+      <BootSequence />
+
+
+      <header class="sticky top-0 w-full z-[9990]">
+        <Navbar />
+      </header>
+
+      <main class="pt-2 md:pt-4"><slot /></main>
+
+    </div>
+
+    <!-- filter dışında: fixed burada gerçek viewport'a bağlanır -->
+    <div id="crt-screen-fx" aria-hidden="true">
+      <div class="crt-glitch-bg"></div>
+      <div class="crt-noise"></div>
+      <div class="crt-overlay"></div>
+    </div>
+
+    <!-- GLOBAL ORGANİK TIKLAMA SES MOTORU (click.mp3) -->
+    <script>
+      class ClickSoundManager {
+        private clickAudioSample: HTMLAudioElement;
+
+        constructor() {
+          const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+          this.clickAudioSample = new Audio(`${basePath}/sounds/click.mp3`);
+          this.clickAudioSample.volume = 0.15;
+        }
+
+        public playClick() {
+          const isMuted = localStorage.getItem('authopsy_muted') === 'true';
+          if (isMuted) return;
+
+          try {
+            const clone = this.clickAudioSample.cloneNode() as HTMLAudioElement;
+            
+            // 1. Velocity / Hacim Çeşitliliği
+            clone.volume = Math.max(0.04, 0.15 * (0.85 + Math.random() * 0.3));
+            
+            // 2. Asla Yavaşlamaz Hız Kuralı
+            clone.playbackRate = 1.05 + Math.random() * 0.25;
+
+            clone.play().catch(() => {});
+
+            // 3. Kuyruk Kırpıcı (Anti-Tail)
+            setTimeout(() => {
+              if (!clone.paused) {
+                let vol = clone.volume;
+                const fadeInterval = setInterval(() => {
+                  vol -= vol / 3;
+                  if (vol <= 0.01) {
+                    clone.pause();
+                    clone.currentTime = 0;
+                    clearInterval(fadeInterval);
+                  } else {
+                    clone.volume = vol;
+                  }
+                }, 10);
+              }
+            }, 120);
+
+          } catch (e) {}
+        }
+      }
+
+      const clickManager = new ClickSoundManager();
+
+      function initGlobalClickSounds() {
+        document.querySelectorAll('button, a, input, textarea, select, .sound-click').forEach(element => {
+          if (!element.hasAttribute('data-sound-bound')) {
+            element.setAttribute('data-sound-bound', 'true');
+            element.addEventListener('click', () => {
+              clickManager.playClick();
+            });
+          }
+        });
+      }
+
+      initGlobalClickSounds();
+      document.addEventListener("astro:page-load", initGlobalClickSounds);
+    </script>
   </body>
 </html>
