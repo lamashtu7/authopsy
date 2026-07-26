@@ -5,21 +5,36 @@ import Layout from "@/layouts/Layout.astro";
 
 type Props = CollectionEntry<"blog">["data"];
 
-const { title, pubDate, updatedDate, heroImage } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, pinned } = Astro.props;
+const rawBase = import.meta.env.BASE_URL || '/';
+const basePath = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 ---
 
 <Layout>
-  <article class="pb-10 pt-6 grid place-items-center grid-cols-1 px-4 sm:px-6">
+  <article id="main-article-element" class={`pb-10 pt-6 grid place-items-center grid-cols-1 px-4 sm:px-6 ${pinned ? 'hidden' : ''}`}>
     
-    <!-- Ana Terminal Penceresi (Arkası %85 Siyah Dikdörtgen) -->
-    <div class="w-full max-w-[90vw] md:max-w-4xl bg-black/85 border-2 border-dashed border-[#1a9955] relative shadow-[0_0_20px_rgba(0,0,0,0.8)]">
+    <!-- Ana Terminal Penceresi (%85 Siyah Dikdörtgen - Pinli ise Kırmızı Sınır ve Kırmızı Glow) -->
+    <div class={`w-full max-w-[90vw] md:max-w-4xl bg-black/85 border-2 relative shadow-[0_0_20px_rgba(0,0,0,0.8)] ${
+      pinned 
+        ? 'border-[#ff2a55] shadow-[0_0_25px_rgba(255,42,85,0.35)]' 
+        : 'border-dashed border-[#1a9955]'
+    }`}>
       
       <!-- Üst Bar (Terminal Title Bar) -->
-      <div class="flex items-center justify-between px-4 py-2 bg-[#00ff66]/10 border-b-2 border-dashed border-[#1a9955]">
-        <div class="text-[#00ff66] font-mono text-[10px] sm:text-xs uppercase opacity-80">
-          root@authopsy:~{Astro.url.pathname}
+      <div class={`flex items-center justify-between px-4 py-2 border-b-2 ${
+        pinned 
+          ? 'bg-[#ff2a55]/15 border-[#ff2a55]' 
+          : 'bg-[#00ff66]/10 border-dashed border-[#1a9955]'
+      }`}>
+        <div class={`font-mono text-[10px] sm:text-xs uppercase flex items-center gap-2 ${
+          pinned ? 'text-[#ff2a55] font-bold' : 'text-[#00ff66] opacity-90'
+        }`}>
+          {pinned && <span class="text-[#ff2a55] font-bold tracking-wider animate-pulse">[PINNED_LOG]</span>}
+          <span>root@authopsy:~{Astro.url.pathname}</span>
         </div>
-        <div class="text-[#00ff66] font-mono text-[10px] sm:text-xs opacity-80 tracking-widest hidden sm:block">
+        <div class={`font-mono text-[10px] sm:text-xs tracking-widest hidden sm:block ${
+          pinned ? 'text-[#ff2a55]' : 'text-[#00ff66] opacity-80'
+        }`}>
           [ _ ] [ □ ] [ X ]
         </div>
       </div>
@@ -27,46 +42,56 @@ const { title, pubDate, updatedDate, heroImage } = Astro.props;
       <!-- İçerik Gövdesi -->
       <div class="p-5 sm:p-8 md:p-10">
         
-        <!-- Hero Image (Yuvarlak köşeleri sildik, yerine sanal bir çerçeve ekledik) -->
+        <!-- Hero Image -->
         {
           heroImage && (
-            <div class="w-full mb-8 border border-[#1a9955]/50 p-1 bg-black">
+            <div class={`w-full mb-8 border p-1 bg-black ${pinned ? 'border-[#ff2a55]/50' : 'border-[#1a9955]/50'}`}>
               <img src={heroImage} alt="hero-image" class="w-full h-auto opacity-90" />
             </div>
           )
         }
 
         <!-- 
-          Markdown İçeriği (Prose) 
-          Tailwind Typography eklentisini manipüle ediyoruz:
-          - Linkler yeşil olacak
-          - Çizgiler yeşil kesik olacak
-          - Resimlerin kenarları keskin olacak
+          Markdown İçeriği (Prose)
         -->
-        <div class="prose prose-invert max-w-none overflow-x-hidden !break-words brightness-110 
-          prose-img:border prose-img:border-[#1a9955]/50 prose-img:p-1 prose-img:bg-black prose-img:rounded-none
-          prose-hr:border-[#1a9955]/50 prose-a:text-[#00ff66] hover:prose-a:text-white prose-a:transition-colors
-          prose-headings:text-white prose-code:text-[#00ff66]">
+        <div class={`prose prose-invert max-w-none overflow-x-hidden !break-words brightness-110 text-white
+          prose-p:text-white prose-li:text-white prose-strong:text-white prose-code:text-white prose-blockquote:text-white
+          prose-img:border prose-img:p-1 prose-img:bg-black prose-img:rounded-none
+          prose-a:transition-colors prose-headings:text-white ${
+            pinned 
+              ? 'prose-img:border-[#ff2a55]/50 prose-hr:border-[#ff2a55]/50 prose-a:text-[#ff2a55] hover:prose-a:text-white' 
+              : 'prose-img:border-[#1a9955]/50 prose-hr:border-[#1a9955]/50 prose-a:text-[#00ff66] hover:prose-a:text-white'
+          }`}>
           
-          <!-- Başlık ve Terminal Meta Verileri -->
+          <!-- Başlık, Açıklama ve Terminal Meta Verileri -->
           <div class="mb-10 font-mono">
-            <h1 class="text-2xl md:text-4xl font-bold text-white mb-6 mt-0">
-              <span class="text-[#00ff66]/70 mr-2">></span>{title}
+            <h1 class="text-2xl md:text-4xl font-bold text-white mb-3 mt-0">
+              <span class={pinned ? 'text-[#ff2a55] mr-2' : 'text-[#00ff66] mr-2'}>&gt;</span>{title}
             </h1>
             
-            <div class="text-[10px] sm:text-xs text-[#00ff66]/60 border-l-2 border-[#1a9955]/50 pl-4 space-y-1">
-              <div><span class="text-white/40">POST_DATE :</span> <FormattedDate date={pubDate} /></div>
+            {description && (
+              <p class={`text-white text-sm sm:text-base font-normal mb-5 border-l-2 pl-3 italic opacity-95 ${
+                pinned ? 'border-[#ff2a55]' : 'border-[#00ff66]'
+              }`}>
+                {description}
+              </p>
+            )}
+
+            <div class={`text-[10px] sm:text-xs text-white border-l-2 pl-4 space-y-1 ${
+              pinned ? 'border-[#ff2a55]/80' : 'border-[#00ff66]/60'
+            }`}>
+              <div><span class="text-white/70 font-semibold">POST_DATE :</span> <FormattedDate date={pubDate} /></div>
               {
                 updatedDate && (
-                  <div><span class="text-white/40">SYS_UPDATE:</span> <FormattedDate date={updatedDate} /></div>
+                  <div><span class="text-white/70 font-semibold">SYS_UPDATE:</span> <FormattedDate date={updatedDate} /></div>
                 )
               }
-              <div><span class="text-white/40">STATUS    :</span> [DECRYPTED]</div>
+              <div><span class="text-white/70 font-semibold">STATUS    :</span> <span class={pinned ? 'text-[#ff2a55] font-bold' : 'text-white font-bold'}>{pinned ? '[PINNED_LOCKED]' : '[DECRYPTED]'}</span></div>
             </div>
           </div>
 
-          <!-- Asıl Makale Yazıları (Fontu okunabilirlik için temiz bıraktık) -->
-          <div class="text-gray-300 tracking-wide leading-relaxed">
+          <!-- Asıl Makale Yazıları -->
+          <div id="locked-article-body" class="text-white tracking-wide leading-relaxed">
             <slot />
           </div>
 
@@ -74,4 +99,295 @@ const { title, pubDate, updatedDate, heroImage } = Astro.props;
       </div>
     </div>
   </article>
+
+  <!-- PINNED POSTLARA ÖZEL TAM SİYAH CRT FİLTRELİ VE MİSTİK 4 BASAMAKLI KİLİT EKRANI -->
+  {pinned && (
+    <Fragment>
+      <!-- HACKER PUZZLE CLUE 1: HTML DOM COMMENT -->
+      <!-- [AUTHOPSY HEAP DUMP]: KEY_OVERRIDE_PIN=4523 -->
+      
+      <div 
+        id="pin-lock-overlay" 
+        class="fixed inset-0 z-[999999] bg-[#030805] flex items-center justify-center p-4 transition-all duration-300 crt-barrel-curved-modal crt-scanlines-pattern"
+        data-basepath={basePath}
+        data-vault-key="4523"
+      >
+        <div class="w-full max-w-xs bg-black border-2 border-dashed border-[#ff2a55] shadow-[0_0_40px_rgba(255,42,85,0.45),inset_0_0_20px_rgba(255,42,85,0.12)] p-0 font-mono text-center relative select-none">
+          
+          <!-- TERMINAL HEADER BAR -->
+          <div class="flex items-center justify-between px-3 py-1.5 bg-[#ff2a55]/20 border-b-2 border-dashed border-[#ff2a55]">
+            <div class="text-[#ff2a55] font-mono text-[10px] sm:text-xs uppercase font-bold tracking-wider animate-pulse flex items-center gap-1.5">
+              <span>[!] OVERRIDE_LOCK.SH</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button 
+                id="pin-exit-btn" 
+                type="button" 
+                class="text-[10px] font-mono text-[#ff2a55] hover:bg-[#ff2a55] hover:text-black border border-[#ff2a55]/60 px-1.5 py-0.5 transition-colors cursor-pointer"
+                title="Exit (ESC)"
+              >
+                [ X ]
+              </button>
+            </div>
+          </div>
+
+          <!-- İÇERİK ALANI -->
+          <div class="p-5">
+            <!-- İKAZ VE KRİPTİK İPUCU -->
+            <div class="text-white text-xs font-bold tracking-widest uppercase mb-1">
+              AUTHENTICATION REQUIRED
+            </div>
+            <div class="text-[#ff2a55]/60 text-[10px] font-mono italic mb-4 tracking-wider">
+              // MEMORY_TRACE: 0x8004_HEAP_DUMP
+            </div>
+
+            <!-- 4 BASAMAKLI DASHED KUTUCUKLAR -->
+            <div class="flex items-center justify-center gap-2.5 mb-5">
+              <div id="pin-box-0" class="w-11 h-13 border-2 border-dashed border-[#ff2a55]/70 bg-black text-[#ff2a55] text-xl font-bold flex items-center justify-center shadow-[0_0_10px_rgba(255,42,85,0.2)] transition-all">_</div>
+              <div id="pin-box-1" class="w-11 h-13 border-2 border-dashed border-[#ff2a55]/70 bg-black text-[#ff2a55] text-xl font-bold flex items-center justify-center shadow-[0_0_10px_rgba(255,42,85,0.2)] transition-all">_</div>
+              <div id="pin-box-2" class="w-11 h-13 border-2 border-dashed border-[#ff2a55]/70 bg-black text-[#ff2a55] text-xl font-bold flex items-center justify-center shadow-[0_0_10px_rgba(255,42,85,0.2)] transition-all">_</div>
+              <div id="pin-box-3" class="w-11 h-13 border-2 border-dashed border-[#ff2a55]/70 bg-black text-[#ff2a55] text-xl font-bold flex items-center justify-center shadow-[0_0_10px_rgba(255,42,85,0.2)] transition-all">_</div>
+            </div>
+
+            <!-- GERİ BİLDİRİM MESAJI -->
+            <div id="pin-status-msg" class="text-[11px] text-gray-400 min-h-[20px] mb-4 tracking-wider truncate">
+              root@authopsy:~# enter pin:
+            </div>
+
+            <!-- NUMERİK KLAVYE (TAM NİZAMİ H-10 TEK TİP IZGARA) -->
+            <div class="grid grid-cols-3 gap-2 max-w-[220px] mx-auto mb-1">
+              <button type="button" class="pin-num-btn h-10 border border-dashed border-[#ff2a55]/60 text-[#ff2a55] font-bold text-base hover:bg-[#ff2a55]/25 hover:border-solid hover:border-[#ff2a55] hover:shadow-[0_0_10px_rgba(255,42,85,0.4)] transition-all active:scale-95 cursor-pointer flex items-center justify-center" data-val="1">1</button>
+              <button type="button" class="pin-num-btn h-10 border border-dashed border-[#ff2a55]/60 text-[#ff2a55] font-bold text-base hover:bg-[#ff2a55]/25 hover:border-solid hover:border-[#ff2a55] hover:shadow-[0_0_10px_rgba(255,42,85,0.4)] transition-all active:scale-95 cursor-pointer flex items-center justify-center" data-val="2">2</button>
+              <button type="button" class="pin-num-btn h-10 border border-dashed border-[#ff2a55]/60 text-[#ff2a55] font-bold text-base hover:bg-[#ff2a55]/25 hover:border-solid hover:border-[#ff2a55] hover:shadow-[0_0_10px_rgba(255,42,85,0.4)] transition-all active:scale-95 cursor-pointer flex items-center justify-center" data-val="3">3</button>
+              <button type="button" class="pin-num-btn h-10 border border-dashed border-[#ff2a55]/60 text-[#ff2a55] font-bold text-base hover:bg-[#ff2a55]/25 hover:border-solid hover:border-[#ff2a55] hover:shadow-[0_0_10px_rgba(255,42,85,0.4)] transition-all active:scale-95 cursor-pointer flex items-center justify-center" data-val="4">4</button>
+              <button type="button" class="pin-num-btn h-10 border border-dashed border-[#ff2a55]/60 text-[#ff2a55] font-bold text-base hover:bg-[#ff2a55]/25 hover:border-solid hover:border-[#ff2a55] hover:shadow-[0_0_10px_rgba(255,42,85,0.4)] transition-all active:scale-95 cursor-pointer flex items-center justify-center" data-val="5">5</button>
+              <button type="button" class="pin-num-btn h-10 border border-dashed border-[#ff2a55]/60 text-[#ff2a55] font-bold text-base hover:bg-[#ff2a55]/25 hover:border-solid hover:border-[#ff2a55] hover:shadow-[0_0_10px_rgba(255,42,85,0.4)] transition-all active:scale-95 cursor-pointer flex items-center justify-center" data-val="6">6</button>
+              <button type="button" class="pin-num-btn h-10 border border-dashed border-[#ff2a55]/60 text-[#ff2a55] font-bold text-base hover:bg-[#ff2a55]/25 hover:border-solid hover:border-[#ff2a55] hover:shadow-[0_0_10px_rgba(255,42,85,0.4)] transition-all active:scale-95 cursor-pointer flex items-center justify-center" data-val="7">7</button>
+              <button type="button" class="pin-num-btn h-10 border border-dashed border-[#ff2a55]/60 text-[#ff2a55] font-bold text-base hover:bg-[#ff2a55]/25 hover:border-solid hover:border-[#ff2a55] hover:shadow-[0_0_10px_rgba(255,42,85,0.4)] transition-all active:scale-95 cursor-pointer flex items-center justify-center" data-val="8">8</button>
+              <button type="button" class="pin-num-btn h-10 border border-dashed border-[#ff2a55]/60 text-[#ff2a55] font-bold text-base hover:bg-[#ff2a55]/25 hover:border-solid hover:border-[#ff2a55] hover:shadow-[0_0_10px_rgba(255,42,85,0.4)] transition-all active:scale-95 cursor-pointer flex items-center justify-center" data-val="9">9</button>
+              <button type="button" id="pin-clear-btn" class="h-10 border border-dashed border-gray-700 text-gray-400 font-bold text-xs hover:bg-gray-800 hover:text-white transition-all cursor-pointer flex items-center justify-center">CLR</button>
+              <button type="button" class="pin-num-btn h-10 border border-dashed border-[#ff2a55]/60 text-[#ff2a55] font-bold text-base hover:bg-[#ff2a55]/25 hover:border-solid hover:border-[#ff2a55] hover:shadow-[0_0_10px_rgba(255,42,85,0.4)] transition-all active:scale-95 cursor-pointer flex items-center justify-center" data-val="0">0</button>
+              <button type="button" id="pin-enter-btn" class="h-10 border border-dashed border-[#00ff66]/60 text-[#00ff66] font-bold text-xs hover:bg-[#00ff66]/20 hover:border-solid hover:border-[#00ff66] hover:shadow-[0_0_10px_rgba(0,255,102,0.4)] transition-all cursor-pointer flex items-center justify-center">EXE</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </Fragment>
+  )}
 </Layout>
+
+<style>
+  /* KİLİT EKRANINA BİREBİR CRT EKRAN KAVİS (BARREL DISTORTION) VE CRT SCANLINE FİLTRESİ */
+  .crt-barrel-curved-modal {
+    -webkit-filter: url("#crt-barrel-distort");
+    filter: url("#crt-barrel-distort");
+  }
+
+  .crt-scanlines-pattern {
+    background-image: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.45) 50%);
+    background-size: 100% 4px;
+  }
+</style>
+
+<script>
+  function initPinLockSystem() {
+    const overlay = document.getElementById('pin-lock-overlay');
+    const mainArticleEl = document.getElementById('main-article-element');
+    const headerEl = document.querySelector('header');
+    if (!overlay) return;
+
+    // HACKER PUZZLE CLUE 2: F12 BROWSER CONSOLE LOG & GLOBAL WINDOW SYMBOL
+    try {
+      (window as any).__AUTHOPSY_HEAP_PIN__ = "4523";
+      console.log(
+        "%c[AUTHOPSY_SECURITY]%c Memory Heap Dump Intercepted -> SYSTEM_OVERRIDE_PIN: 4523",
+        "color: #00ff66; font-weight: bold; background: #000; padding: 4px; border: 1px solid #00ff66;",
+        "color: #ff2a55; font-weight: bold; background: #000; padding: 4px;"
+      );
+    } catch (e) {}
+
+    const crtViewport = document.getElementById('crt-viewport');
+
+    function lockScrollAndNavbar() {
+      if (crtViewport) crtViewport.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+      if (headerEl) {
+        headerEl.style.opacity = '0';
+        headerEl.style.pointerEvents = 'none';
+      }
+    }
+
+    function unlockScrollAndNavbar() {
+      if (crtViewport) crtViewport.style.overflow = '';
+      document.body.style.overflow = '';
+      if (headerEl) {
+        headerEl.style.opacity = '1';
+        headerEl.style.pointerEvents = 'auto';
+      }
+    }
+
+    // Oturum esnasında kilit daha önce açıldıysa ekranı ve navbarı anında göster
+    if (sessionStorage.getItem('authopsy_eastereggs_unlocked') === 'true') {
+      overlay.style.display = 'none';
+      if (mainArticleEl) mainArticleEl.classList.remove('hidden');
+      unlockScrollAndNavbar();
+      return;
+    }
+
+    // Kilit aktifken kaydırmayı ve arkadaki makaleyi/navbarı tamamen gizle
+    lockScrollAndNavbar();
+
+    const TARGET_PIN = "4523";
+    const basePath = overlay.getAttribute('data-basepath') || '';
+    let currentPin: string[] = [];
+
+    const numBtns = overlay.querySelectorAll('.pin-num-btn');
+    const clearBtn = document.getElementById('pin-clear-btn');
+    const enterBtn = document.getElementById('pin-enter-btn');
+    const exitBtn = document.getElementById('pin-exit-btn');
+    const statusMsg = document.getElementById('pin-status-msg');
+
+    function playKeySound() {
+      try {
+        const isMuted = localStorage.getItem('authopsy_muted') === 'true';
+        if (!isMuted) {
+          const audio = new Audio(`${basePath}sounds/keyboard1.mp3`);
+          audio.volume = 0.3;
+          audio.play().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function exitModal() {
+      unlockScrollAndNavbar();
+      const homeLink = document.querySelector('.nav-link-item') as HTMLElement;
+      if (homeLink) {
+        homeLink.click();
+      } else {
+        window.location.href = basePath;
+      }
+    }
+
+    function updateBoxesUI() {
+      for (let i = 0; i < 4; i++) {
+        const box = document.getElementById(`pin-box-${i}`);
+        if (box) {
+          if (i < currentPin.length) {
+            box.textContent = "•";
+            box.className = "w-11 h-13 border-2 border-solid border-[#00ff66] bg-[#00ff66]/10 text-[#00ff66] text-xl font-bold flex items-center justify-center shadow-[0_0_14px_rgba(0,255,102,0.4)] transition-all";
+          } else {
+            box.textContent = "_";
+            box.className = "w-11 h-13 border-2 border-dashed border-[#ff2a55]/70 bg-black text-[#ff2a55] text-xl font-bold flex items-center justify-center shadow-[0_0_10px_rgba(255,42,85,0.2)] transition-all";
+          }
+        }
+      }
+    }
+
+    function addDigit(digit: string) {
+      if (currentPin.length < 4) {
+        currentPin.push(digit);
+        playKeySound();
+        updateBoxesUI();
+
+        if (statusMsg) {
+          statusMsg.textContent = `root@authopsy:~# pin: ${'*'.repeat(currentPin.length)}`;
+          statusMsg.className = "text-[11px] text-gray-300 min-h-[20px] mb-4 tracking-wider truncate";
+        }
+
+        if (currentPin.length === 4) {
+          setTimeout(verifyPin, 250);
+        }
+      }
+    }
+
+    function clearPin() {
+      currentPin = [];
+      playKeySound();
+      updateBoxesUI();
+      if (statusMsg) {
+        statusMsg.textContent = "root@authopsy:~# enter pin:";
+        statusMsg.className = "text-[11px] text-gray-400 min-h-[20px] mb-4 tracking-wider truncate";
+      }
+    }
+
+    function verifyPin() {
+      const entered = currentPin.join('');
+
+      if (entered === TARGET_PIN) {
+        if (statusMsg) {
+          statusMsg.textContent = "[OK] ACCESS GRANTED - DECRYPTING...";
+          statusMsg.className = "text-[11px] text-[#00ff66] font-bold animate-pulse min-h-[20px] mb-4 tracking-wider truncate";
+        }
+
+        try {
+          const isMuted = localStorage.getItem('authopsy_muted') === 'true';
+          if (!isMuted) {
+            const audio = new Audio(`${basePath}sounds/keyboard4.mp3`);
+            audio.volume = 0.5;
+            audio.play().catch(() => {});
+          }
+        } catch (e) {}
+
+        sessionStorage.setItem('authopsy_eastereggs_unlocked', 'true');
+
+        setTimeout(() => {
+          overlay.style.opacity = '0';
+          if (mainArticleEl) mainArticleEl.classList.remove('hidden');
+          unlockScrollAndNavbar();
+          setTimeout(() => {
+            overlay.style.display = 'none';
+          }, 300);
+        }, 450);
+
+      } else {
+        if (statusMsg) {
+          statusMsg.textContent = "[X] OVERRIDE REJECTED - INVALID PIN";
+          statusMsg.className = "text-[11px] text-[#ff2a55] font-bold animate-bounce min-h-[20px] mb-4 tracking-wider truncate";
+        }
+
+        for (let i = 0; i < 4; i++) {
+          const box = document.getElementById(`pin-box-${i}`);
+          if (box) {
+            box.className = "w-11 h-13 border-2 border-solid border-red-500 bg-red-500/20 text-red-400 text-xl font-bold flex items-center justify-center shadow-[0_0_14px_rgba(255,0,0,0.6)] transition-all";
+          }
+        }
+
+        setTimeout(() => {
+          currentPin = [];
+          updateBoxesUI();
+        }, 700);
+      }
+    }
+
+    numBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-val');
+        if (val) addDigit(val);
+      });
+    });
+
+    if (clearBtn) clearBtn.addEventListener('click', clearPin);
+    if (enterBtn) enterBtn.addEventListener('click', verifyPin);
+    if (exitBtn) exitBtn.addEventListener('click', exitModal);
+
+    window.addEventListener('keydown', (e) => {
+      if (overlay.style.display === 'none') return;
+
+      if (e.key >= '0' && e.key <= '9') {
+        addDigit(e.key);
+      } else if (e.key === 'Backspace' || e.key === 'Delete') {
+        clearPin();
+      } else if (e.key === 'Enter') {
+        if (currentPin.length === 4) {
+          verifyPin();
+        }
+      }
+    });
+  }
+
+  initPinLockSystem();
+  document.addEventListener('astro:page-load', () => {
+    initPinLockSystem();
+  });
+</script>

@@ -2,62 +2,114 @@
 import { SITE_TITLE, NAV_LINKS as links } from "@/consts";
 ---
 
-<!-- Kirli Cam Navbar + Entegre Arama + Kuyruk Kırpıcılı Net Ses Motoru -->
-<nav class="w-full !z-[9999] py-3 px-4 bg-black/50 backdrop-blur-md border-b border-dashed border-[#1a9955] shadow-[0_4px_30px_rgba(0,0,0,0.5)] transition-all duration-300">
+<!-- 3D Derinlikli Kirli Cam Navbar + Kırmızı 3D Ambiyans & Glitch Kontrast -->
+<nav class="relative w-full !z-[9999] py-3 px-4 bg-gradient-to-b from-red-950/10 via-black/60 to-black/80 backdrop-blur-md border-b border-dashed border-[#1a9955] shadow-[0_8px_30px_rgba(0,0,0,0.8),0_2px_0_rgba(255,0,60,0.2),0_8px_16px_rgba(255,0,60,0.08)] transition-all duration-300">
+  <!-- 3D Kırmızı Derinlik Arka Ambiyans Katmanı (Cok Daha Sönük & Soft) -->
+  <div class="nav-3d-backlight-red"></div>
+  <!-- Alt Kırmızı Glitch Kontrast Işık Çizgisi -->
+  <div class="nav-glitch-line-red"></div>
   <div class="w-full max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
     
-    <!-- SOL TARAF: Sade Rozet Mute Butonu + Terminal Arama Barı -->
-    <div class="relative w-full lg:w-[480px] bg-black border border-[#1a9955] px-3 py-2 flex items-center gap-3 shadow-[0_0_10px_rgba(0,255,102,0.1)] focus-within:border-[#00ff66] transition-all">
+    <!-- SOL TARAF: Bağımsız Navigasyon Okları < > + Terminal Arama Barı -->
+    <div class="flex items-center gap-3 w-full lg:w-auto">
       
-      <!-- MUTE BUTONU -->
-      <button 
-        id="sound-toggle-btn" 
-        type="button"
-        class="font-mono text-[11px] px-2 py-0.5 border bg-black transition-colors select-none shrink-0 cursor-pointer z-10 text-[#00ff66] border-[#1a9955] hover:border-[#00ff66] hover:bg-[#00ff66]/10"
-        title="Toggle Audio Effects"
-      >
-        [SFX: ON]
-      </button>
-
-      <!-- Komut Öneki -->
-      <span class="text-[#00ff66] font-mono text-xs select-none shrink-0">
-        grep $
-      </span>
-
-      <!-- Arama Inputu -->
-      <input 
-        type="text" 
-        id="navbar-search-input"
-        placeholder="search posts..." 
-        class="flex-1 bg-transparent text-white font-mono text-xs focus:outline-none placeholder:text-gray-600 tracking-wider min-w-0"
-        autocomplete="off"
-        spellcheck="false"
-      />
-
-      <!-- Canlı Arama Sonuç Kutusu -->
-      <div id="navbar-search-results" class="hidden absolute top-full left-0 right-0 mt-1 bg-black/95 border border-[#1a9955] p-2 font-mono text-xs space-y-1 max-h-60 overflow-y-auto z-50 shadow-[0_0_20px_rgba(0,255,102,0.2)]">
-        <!-- JS dolduracak -->
+      <!-- BAĞIMSIZ GERİ & İLERİ TUŞLARI (Kırmızı Glitch Kontrast) -->
+      <div class="flex items-center gap-1 shrink-0 select-none">
+        <button 
+          id="nav-back-btn" 
+          type="button"
+          class="w-7 h-7 border bg-black transition-all select-none shrink-0 cursor-pointer text-[#00ff66] border-[#1a9955] hover:border-[#ff0044] hover:text-[#ff0044] hover:bg-[#ff0044]/10 active:scale-95 shadow-[0_0_6px_rgba(0,255,102,0.2)] hover:shadow-[0_0_10px_rgba(255,0,68,0.4)] flex items-center justify-center font-mono font-extrabold text-sm leading-none"
+          title="Browser Back (<)"
+        >
+          &lt;
+        </button>
+        <button 
+          id="nav-forward-btn" 
+          type="button"
+          class="w-7 h-7 border bg-black transition-all select-none shrink-0 cursor-pointer text-[#00ff66] border-[#1a9955] hover:border-[#ff0044] hover:text-[#ff0044] hover:bg-[#ff0044]/10 active:scale-95 shadow-[0_0_6px_rgba(0,255,102,0.2)] hover:shadow-[0_0_10px_rgba(255,0,68,0.4)] flex items-center justify-center font-mono font-extrabold text-sm leading-none"
+          title="Browser Forward (>)"
+        >
+          &gt;
+        </button>
       </div>
+
+      <!-- TERMINAL ARAMA KUTUSU (Focus Yeşil, SFX Kırmızı Hover) -->
+      <div class="relative flex-1 lg:w-[460px] bg-black border border-[#1a9955] px-3 py-2 flex items-center gap-3 shadow-[0_0_10px_rgba(0,255,102,0.1)] focus-within:border-[#00ff66] focus-within:shadow-[0_0_12px_rgba(0,255,102,0.25)] transition-all">
+        
+        <!-- MUTE BUTONU (Sadece [ ] Parantezleri Hover'da Kırmızı Olur) -->
+        <button 
+          id="sound-toggle-btn" 
+          type="button"
+          class="group font-mono text-[11px] px-2 py-0.5 border bg-black transition-all select-none shrink-0 cursor-pointer z-10 border-[#1a9955] hover:border-[#00ff66]/70 hover:shadow-[0_0_8px_rgba(0,255,102,0.2)]"
+          title="Toggle Audio Effects"
+        >
+          <span class="text-[#1a9955] group-hover:text-[#ff0044] transition-colors select-none">[</span><span id="sound-toggle-text" class="text-[#00ff66]">SFX: ON</span><span class="text-[#1a9955] group-hover:text-[#ff0044] transition-colors select-none">]</span>
+        </button>
+
+        <!-- Komut Öneki -->
+        <span class="text-[#00ff66] font-mono text-xs select-none shrink-0">
+          grep $
+        </span>
+
+        <!-- Arama Inputu -->
+        <input 
+          type="text" 
+          id="navbar-search-input"
+          placeholder="search posts..." 
+          class="flex-1 bg-transparent text-white font-mono text-xs focus:outline-none placeholder:text-gray-600 tracking-wider min-w-0"
+          autocomplete="off"
+          spellcheck="false"
+        />
+
+        <!-- Canlı Arama Sonuç Kutusu -->
+        <div id="navbar-search-results" class="hidden absolute top-full left-0 right-0 mt-1 bg-black/95 border border-[#1a9955] p-2 font-mono text-xs space-y-1 max-h-60 overflow-y-auto z-50 shadow-[0_0_20px_rgba(0,255,102,0.2)]">
+          <!-- JS dolduracak -->
+        </div>
+      </div>
+
     </div>
     
-    <!-- SAĞ TARAF: Menü Linkleri -->
-    <div class="flex flex-wrap gap-2 md:gap-4 items-center font-mono text-sm">
-      <div class="hidden md:block text-[#1a9955] opacity-50">/</div>
+    <!-- SAĞ TARAF: Retromonitör Konseptli VT220 Menü Linkleri (HOME, POSTS, GIT, SAUCE) -->
+    <div class="flex flex-wrap gap-2 md:gap-3 items-center font-mono text-xs sm:text-sm">
+      <div class="hidden md:block text-[#1a9955] opacity-40 select-none">/</div>
       {
         links.map((link) => {
-          const href = link.href ?? link.title.toLowerCase().replaceAll(" ", "-");
-          const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, "");
-          const subpath = pathname.match(/[^\/]+/g);
-          const isActive = href === pathname || href === "/" + (subpath?.[0] || "");
+          const rawHref = link.href ?? link.title.toLowerCase().replaceAll(" ", "-");
+          const isExternal = rawHref.startsWith("http") || rawHref.startsWith("//");
+          
+          const rawBase = import.meta.env.BASE_URL || "/";
+          const basePathWithSlash = rawBase.endsWith("/") ? rawBase : `${rawBase}/`;
+
+          const finalHref = isExternal 
+            ? rawHref 
+            : (rawHref === "/" ? basePathWithSlash : `${basePathWithSlash}${rawHref.replace(/^\//, "")}`);
+
+          const currentPath = Astro.url.pathname;
+          const cleanCurrentPath = currentPath.endsWith("/") ? currentPath : `${currentPath}/`;
+
+          let isActive = false;
+          if (!isExternal) {
+            if (rawHref === "/") {
+              isActive = cleanCurrentPath === basePathWithSlash;
+            } else {
+              const targetSegment = rawHref.replace(/^\//, "").replace(/\/$/, "");
+              isActive = cleanCurrentPath.includes(`/${targetSegment}/`) || cleanCurrentPath.endsWith(`/${targetSegment}/`);
+            }
+          }
+
           return (
             <>
               <a
-                class={`nav-link-item transition-all duration-200 px-3 py-1 border border-transparent hover:border-[#00ff66] hover:bg-[#00ff66]/10 hover:text-[#00ff66] hover:shadow-[0_0_10px_rgba(0,255,102,0.2)] ${isActive ? 'active-link' : 'text-gray-400'}`}
-                href={`/${href}`}
+                class={`nav-link-item group transition-all duration-200 px-3 py-1.5 border rounded-none ${isActive ? 'active-link' : 'border-[#1a9955]/30 text-gray-300 hover:border-[#ff0044] hover:text-[#00ff66]'}`}
+                href={finalHref}
+                target={isExternal ? "_blank" : undefined}
+                rel={isExternal ? "noopener noreferrer" : undefined}
               >
-                {link.title}
+                <span class={`${isActive ? 'text-[#ff0044]' : 'text-[#1a9955] group-hover:text-[#ff0044]'} transition-colors select-none mr-1`}>[</span>
+                <span class="tracking-[0.16em] uppercase font-bold">{link.title}</span>
+                <span class={`${isActive ? 'text-[#ff0044]' : 'text-[#1a9955] group-hover:text-[#ff0044]'} transition-colors select-none ml-1`}>]</span>
               </a>
-              <div class="hidden md:block text-[#1a9955] opacity-50 last:hidden">/</div>
+              <div class="hidden md:block text-[#1a9955] opacity-40 select-none last:hidden">/</div>
             </>
           );
         })
@@ -67,12 +119,65 @@ import { SITE_TITLE, NAV_LINKS as links } from "@/consts";
 </nav>
 
 <style is:global>
-  .active-link {
+  /* ════ 3D DERİNLİK KATAN KIRMIZI AMBİYANS EFEKTLERİ ════ */
+  
+  /* Navbar Arkasında 3D Derinlik Katan Kırmızı Ambiyans Parlaması (Soft) */
+  .nav-3d-backlight-red {
+    position: absolute;
+    inset: auto 8% -6px 8%;
+    height: 8px;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 0, 60, 0.1) 20%, rgba(255, 40, 80, 0.25) 50%, rgba(255, 0, 60, 0.1) 80%, transparent 100%);
+    filter: blur(6px);
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0.4;
+  }
+
+  /* Alt 3D Kırmızı Kenar Çizgisi (Soft) */
+  .nav-glitch-line-red {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 0, 60, 0.25) 30%, rgba(255, 40, 70, 0.5) 50%, rgba(255, 0, 60, 0.25) 70%, transparent 100%);
+    box-shadow: 0 1px 4px rgba(255, 0, 60, 0.3);
+    opacity: 0.35;
+    animation: redGlitchFlicker 5s steps(1) infinite;
+    pointer-events: none;
+  }
+
+  @keyframes redGlitchFlicker {
+    0%, 19%, 21%, 59%, 61%, 100% { opacity: 0.35; }
+    20%, 60% { opacity: 0.1; }
+  }
+
+  /* --- RETRO TERMINAL (VT220) BUTTON FONT STİLLERİ --- */
+  .nav-link-item {
+    font-family: "VT220", "DejaVu Sans Mono", monospace !important;
+    letter-spacing: 0.16em !important;
+    text-transform: uppercase !important;
+    font-size: 0.85rem !important;
+  }
+  
+  .nav-link-item:hover {
     color: #00ff66 !important;
-    background-color: rgba(0, 255, 102, 0.1) !important;
-    border-color: #00ff66 !important;
-    box-shadow: 0 0 10px rgba(0, 255, 102, 0.2);
-    text-shadow: 0 0 5px rgba(0, 255, 102, 0.5);
+    border-color: #ff0044 !important;
+    background-color: rgba(255, 0, 60, 0.08) !important;
+    box-shadow: 0 0 10px rgba(255, 0, 60, 0.25), inset 0 0 6px rgba(0, 255, 102, 0.1) !important;
+    text-shadow: -1px 0 rgba(255, 0, 68, 0.8), 1px 0 rgba(0, 255, 102, 0.8) !important;
+  }
+
+  /* Aktif Sayfa Butonu (KIRMIZI IŞIK / KONTRAST) */
+  .active-link {
+    font-family: "VT220", "DejaVu Sans Mono", monospace !important;
+    letter-spacing: 0.16em !important;
+    text-transform: uppercase !important;
+    color: #ff0044 !important;
+    background-color: rgba(255, 0, 60, 0.16) !important;
+    border-color: #ff0044 !important;
+    box-shadow: 0 0 14px rgba(255, 0, 60, 0.45), inset 0 0 8px rgba(255, 0, 60, 0.2) !important;
+    text-shadow: 0 0 10px rgba(255, 30, 60, 0.9), 0 0 20px rgba(255, 0, 40, 0.5) !important;
   }
 </style>
 
@@ -84,12 +189,12 @@ import { SITE_TITLE, NAV_LINKS as links } from "@/consts";
     private MAX_POLYPHONY: number = 2;
 
     constructor() {
-      // BURASI DÜZELTİLDİ: Ses yollarının başına /authopsy eklendi!
+      const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
       this.sounds = [
-        new Audio('/authopsy/sounds/keyboard1.mp3'),
-        new Audio('/authopsy/sounds/keyboard2.mp3'),
-        new Audio('/authopsy/sounds/keyboard3.mp3'),
-        new Audio('/authopsy/sounds/keyboard4.mp3')
+        new Audio(`${basePath}/sounds/keyboard1.mp3`),
+        new Audio(`${basePath}/sounds/keyboard2.mp3`),
+        new Audio(`${basePath}/sounds/keyboard3.mp3`),
+        new Audio(`${basePath}/sounds/keyboard4.mp3`)
       ];
 
       this.sounds.forEach(snd => snd.volume = 0.15);
@@ -109,14 +214,14 @@ import { SITE_TITLE, NAV_LINKS as links } from "@/consts";
     }
 
     private updateButtonUI() {
-      const btn = document.getElementById("sound-toggle-btn");
-      if (btn) {
+      const textEl = document.getElementById("sound-toggle-text");
+      if (textEl) {
         if (this.isMuted) {
-          btn.textContent = "[SFX: OFF]";
-          btn.className = "font-mono text-[11px] px-2 py-0.5 border bg-black transition-colors select-none shrink-0 cursor-pointer z-10 text-gray-500 border-gray-700 hover:border-gray-500";
+          textEl.textContent = "SFX: OFF";
+          textEl.className = "text-gray-500";
         } else {
-          btn.textContent = "[SFX: ON]";
-          btn.className = "font-mono text-[11px] px-2 py-0.5 border bg-black transition-colors select-none shrink-0 cursor-pointer z-10 text-[#00ff66] border-[#1a9955] hover:border-[#00ff66] hover:bg-[#00ff66]/10";
+          textEl.textContent = "SFX: ON";
+          textEl.className = "text-[#00ff66]";
         }
       }
     }
@@ -189,6 +294,22 @@ import { SITE_TITLE, NAV_LINKS as links } from "@/consts";
     const input = document.getElementById("navbar-search-input") as HTMLInputElement;
     const resultsContainer = document.getElementById("navbar-search-results");
     const muteBtn = document.getElementById("sound-toggle-btn");
+    const backBtn = document.getElementById("nav-back-btn");
+    const forwardBtn = document.getElementById("nav-forward-btn");
+
+    if (backBtn) {
+      backBtn.onclick = (e) => {
+        e.preventDefault();
+        window.history.back();
+      };
+    }
+
+    if (forwardBtn) {
+      forwardBtn.onclick = (e) => {
+        e.preventDefault();
+        window.history.forward();
+      };
+    }
 
     if (muteBtn) {
       muteBtn.onclick = (e) => {
@@ -244,18 +365,14 @@ import { SITE_TITLE, NAV_LINKS as links } from "@/consts";
                 <div class="text-gray-400 text-[10px] truncate">${m.excerpt}</div>
               </a>
             `).join("");
-            
-            // TIKLAMA SESLERİ (Thock) BURADAN KALDIRILDI, GLOBAL SİSTEM YAKALAYACAK
 
           } else {
             resultsContainer.classList.remove("hidden");
-            resultsContainer.innerHTML = `<div class="text-gray-500 p-2">[!] No matches found</div>`;
+            resultsContainer.innerHTML = `<div class="text-[#1a9955] p-2">[!] No matches found</div>`;
           }
         }
       });
     }
-
-    // TIKLAMA SESLERİ (Thock) BURADAN KALDIRILDI, GLOBAL SİSTEM YAKALAYACAK
 
     document.addEventListener("click", (e) => {
       if (input && resultsContainer && !input.contains(e.target as Node) && !resultsContainer.contains(e.target as Node)) {

@@ -4,22 +4,43 @@ type Props = {
   slug: string;
   excerpt: string;
   date: Date;
+  pinned?: boolean;
 };
 
-const { title, slug, excerpt, date } = Astro.props;
+const { title, slug, excerpt, date, pinned = false } = Astro.props;
 
 // Tarihi terminal loglarına uygun hale getiriyoruz
 const formattedDate = date.toLocaleDateString("en-CA").replace(/-/g, '.'); 
 ---
 
-<a href={`/blog/${slug}`} class="blog-card group block w-full relative bg-black/60 border-2 border-dashed border-[#1a9955] hover:border-solid hover:border-[#00ff66] transition-all duration-300 hover:shadow-[0_0_15px_rgba(0,255,102,0.3)]">
+<a 
+  href={`/blog/${slug}`} 
+  class={`blog-card group block w-full relative z-20 bg-black border-2 transition-all duration-300 ${
+    pinned 
+      ? 'pinned-blog-card border-[#ff2a55] shadow-[0_0_18px_rgba(255,42,85,0.35)]' 
+      : 'border-dashed border-[#1a9955] hover:border-solid hover:border-[#00ff66] hover:shadow-[0_0_20px_rgba(0,255,102,0.35)]'
+  }`}
+>
   
   <!-- Üst Bar (Terminal Title Bar) -->
-  <div class="flex items-center justify-between px-3 py-1.5 bg-[#00ff66]/10 border-b-2 border-dashed border-[#1a9955] group-hover:border-solid group-hover:border-[#00ff66] transition-all duration-300">
-    <div class="text-[#00ff66] font-mono text-[10px] sm:text-xs uppercase opacity-80 group-hover:opacity-100">
-      root@authopsy:~/posts/{slug}.md
+  <div class={`flex items-center justify-between px-3 py-1.5 border-b-2 transition-all duration-300 ${
+    pinned 
+      ? 'bg-[#ff2a55]/15 border-[#ff2a55] group-hover:bg-[#ff2a55]/30 group-hover:border-[#ff4d73]' 
+      : 'bg-[#00ff66]/10 border-dashed border-[#1a9955] group-hover:border-solid group-hover:border-[#00ff66]'
+  }`}>
+    <div class={`font-mono text-[10px] sm:text-xs uppercase flex items-center gap-2 transition-all duration-300 ${
+      pinned 
+        ? 'text-[#ff2a55] font-bold group-hover:[text-shadow:0_0_10px_rgba(255,42,85,0.9)]' 
+        : 'text-[#00ff66] opacity-90 group-hover:opacity-100'
+    }`}>
+      {pinned && <span class="text-[#ff2a55] font-bold tracking-wider animate-pulse">[PINNED_LOG]</span>}
+      <span>root@authopsy:~/posts/{slug}.md</span>
     </div>
-    <div class="text-[#00ff66] font-mono text-[10px] sm:text-xs opacity-80 tracking-widest hidden sm:block">
+    <div class={`font-mono text-[10px] sm:text-xs tracking-widest hidden sm:block transition-all duration-300 ${
+      pinned 
+        ? 'text-[#ff2a55] group-hover:[text-shadow:0_0_10px_rgba(255,42,85,0.9)]' 
+        : 'text-[#00ff66] opacity-80'
+    }`}>
       [ _ ] [ □ ] [ X ]
     </div>
   </div>
@@ -28,49 +49,68 @@ const formattedDate = date.toLocaleDateString("en-CA").replace(/-/g, '.');
   <div class="p-4 sm:p-5 font-mono tracking-wide">
     
     <!-- Teknik Meta Veriler -->
-    <div class="grid grid-cols-2 text-[10px] sm:text-xs text-[#00ff66]/60 mb-4 gap-y-1">
-      <div><span class="text-white/40">TIMESTAMP:</span> {formattedDate}</div>
-      <div><span class="text-white/40">STATUS   :</span> [DECRYPTED]</div>
-      <div><span class="text-white/40">AUTHOR   :</span> ROOT</div>
-      <div><span class="text-white/40">PERM     :</span> -rwxr-xr-x</div>
+    <div class={`grid grid-cols-2 text-[10px] sm:text-xs mb-4 gap-y-1 transition-all duration-300 ${
+      pinned 
+        ? 'text-[#ff2a55]/80 group-hover:text-[#ff2a55] group-hover:[text-shadow:0_0_8px_rgba(255,42,85,0.85)]' 
+        : 'text-[#00ff66]/60'
+    }`}>
+      <div><span class={pinned ? 'text-[#ff2a55] font-bold' : 'text-white/40'}>TIMESTAMP:</span> {formattedDate}</div>
+      <div><span class={pinned ? 'text-[#ff2a55] font-bold' : 'text-white/40'}>STATUS   :</span> {pinned ? '[PINNED_LOCKED]' : '[DECRYPTED]'}</div>
+      <div><span class={pinned ? 'text-[#ff2a55] font-bold' : 'text-white/40'}>AUTHOR   :</span> ROOT</div>
+      <div><span class={pinned ? 'text-[#ff2a55] font-bold' : 'text-white/40'}>PERM     :</span> -rwxr-xr-x</div>
     </div>
 
     <!-- Başlık -->
-    <h2 class="text-lg sm:text-xl font-bold text-white group-hover:text-[#00ff66] transition-colors mb-3">
-      <span class="text-[#00ff66]/70 mr-1">></span> {title}
+    <h2 class={`text-lg sm:text-xl font-bold transition-all duration-300 mb-3 ${
+      pinned 
+        ? 'text-[#ff2a55] group-hover:[text-shadow:0_0_12px_rgba(255,42,85,0.9)]' 
+        : 'text-white group-hover:text-[#00ff66]'
+    }`}>
+      <span class={pinned ? 'text-[#ff2a55] mr-1' : 'text-[#00ff66]/70 mr-1'}>&gt;</span> {title}
     </h2>
 
     <!-- Açıklama (Excerpt) -->
-    <p class="text-gray-400 text-sm font-light mb-5 line-clamp-2 border-l-2 border-[#1a9955]/50 pl-3 group-hover:border-[#00ff66] transition-colors">
+    <p class={`text-sm font-light mb-5 line-clamp-2 border-l-2 pl-3 transition-all duration-300 ${
+      pinned 
+        ? 'text-[#ff2a55]/90 border-[#ff2a55] group-hover:text-[#ff2a55] group-hover:border-[#ff4d73] group-hover:[text-shadow:0_0_10px_rgba(255,42,85,0.85)]' 
+        : 'text-gray-400 border-[#1a9955]/50 group-hover:border-[#00ff66]'
+    }`}>
       {excerpt}
     </p>
 
     <!-- AKSİYON: Okuma Linki ve Yanıp Sönen İmleç -->
     <div class="font-mono text-xs sm:text-sm flex items-center mt-2">
       <!-- Metin kısmı -->
-      <span class="transition-colors duration-200" style="color: var(--cmd-color, #00ff66) !important;">
-        > ./execute_read.sh
+      <span class={`transition-all duration-200 font-bold ${
+        pinned 
+          ? 'text-[#ff2a55] group-hover:text-white group-hover:[text-shadow:0_0_8px_rgba(255,255,255,0.9)]' 
+          : 'text-[#00ff66] group-hover:text-white'
+      }`}>
+        &gt; ./execute_read.sh
       </span>
       
-      <!-- İMLEÇ KISMI: animate-pulse'u sildik, cmd-cursor class'ı verdik -->
-      <span class="cmd-cursor ml-1.5 w-2 sm:w-2.5 h-3.5 sm:h-4 bg-white opacity-0"></span>
+      <!-- İMLEÇ KISMI -->
+      <span class={`cmd-cursor ml-1.5 w-2 sm:w-2.5 h-3.5 sm:h-4 opacity-0 ${
+        pinned ? 'bg-[#ff2a55] group-hover:bg-white' : 'bg-white'
+      }`}></span>
     </div>
 
   </div>
 </a>
 
 <style>
-  /* Fare üzerine gelince metni beyaza zorlar */
-  .blog-card:hover {
-    --cmd-color: #ffffff !important;
-  }
-  
   /* Fare üzerine gelince imleci gerçek bir terminal gibi küt küt ve hızlı yakıp söndürür */
   .blog-card:hover .cmd-cursor {
     animation: fastTerminalBlink 0.6s step-end infinite !important;
   }
 
-  /* Yumuşak geçiş (fade) yok, tam beyazdan tam şeffaflığa sert geçiş yapar */
+  /* PINLİ POST İÇİN ÖZEL KIRMIZI DIŞ FRAME VE HOVER PARLAMA STİLİ */
+  .pinned-blog-card:hover {
+    border-color: #ff4d73 !important;
+    box-shadow: 0 0 35px rgba(255, 42, 85, 0.75), inset 0 0 15px rgba(255, 42, 85, 0.25) !important;
+  }
+
+  /* Sert geçişli imleç animasyonu */
   @keyframes fastTerminalBlink {
     0%, 100% { opacity: 1; }
     50% { opacity: 0; }

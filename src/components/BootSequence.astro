@@ -1,5 +1,5 @@
 ---
-// Boot Sequence Bileşeni - Kesin Çözümlü Ses Entegrasyonu
+// Boot Sequence Bileşeni - Matrix Easter Egg (Instant Knock Text + Preloaded Crisp WAV/MP3 Knock Audio)
 ---
 
 <script is:inline>
@@ -10,7 +10,7 @@
 
 <div id="boot-screen" class="fixed inset-0 w-screen h-[100dvh] bg-black z-[9999999] text-[#00ff66] font-mono text-sm md:text-base p-4 sm:p-8 overflow-hidden flex flex-col justify-between box-border select-none">
   <!-- Üst/Orta Alan: Yazıların Akacağı Yer -->
-  <div class="flex flex-col gap-1 w-full max-w-4xl whitespace-pre-wrap mt-auto crt-text-glow">
+  <div id="boot-text-container" class="flex flex-col gap-1 w-full max-w-4xl whitespace-pre-wrap mt-auto crt-text-glow">
     <div id="welcome-banner" class="mb-4 text-gray-400">
       AUTHOPSY_OS v4.19 [Terminal Interface]<br/>
       Type <span class="text-[#00ff66] font-bold">"boot"</span> to initialize system sequence...
@@ -30,6 +30,12 @@
       autofocus
     />
   </div>
+
+  <!-- HTML DOM PRELOADED AUDIO ELEMENTS (Garantili Ses Oynatma) -->
+  <audio id="knock-audio-sample" preload="auto">
+    <source src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/sounds/knock.wav`} type="audio/wav" />
+    <source src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/sounds/knock.mp3`} type="audio/mpeg" />
+  </audio>
 </div>
 
 <style is:global>
@@ -77,6 +83,15 @@
       filter: brightness(100%) saturate(100%) drop-shadow(0 0 0px transparent); 
     }
   }
+
+  /* MATRIX AÇIK FISTIK YEŞİLİ METİN STİLİ */
+  .matrix-pistachio-text {
+    color: #66ff88 !important;
+    text-shadow: 0 0 10px rgba(102, 255, 136, 0.95), 0 0 2px #ffffff !important;
+    font-family: monospace;
+    font-size: 1.15rem;
+    line-height: 1.6;
+  }
 </style>
 
 <style>
@@ -123,16 +138,18 @@
 
   function runBootSequence() {
     const bootScreen = document.getElementById('boot-screen');
+    const bootTextContainer = document.getElementById('boot-text-container');
     const bootText = document.getElementById('boot-text');
     const welcomeBanner = document.getElementById('welcome-banner');
     const bootInputContainer = document.getElementById('boot-input-container');
     const commandInput = document.getElementById('boot-command-input') as HTMLInputElement;
+    const knockAudioSample = document.getElementById('knock-audio-sample') as HTMLAudioElement;
     
     if (document.documentElement.classList.contains('skip-boot')) {
       return;
     }
 
-    if (!bootScreen || !bootText || !welcomeBanner || !bootInputContainer || !commandInput) return;
+    if (!bootScreen || !bootTextContainer || !bootText || !welcomeBanner || !bootInputContainer || !commandInput) return;
     
     document.body.style.overflow = 'hidden'; 
     commandInput.focus();
@@ -141,61 +158,276 @@
       commandInput.focus();
     });
 
-    let hasStarted = false;
+    // --- KLAVYE SESLERİ ---
+    const basePath = import.meta.env.BASE_URL ? import.meta.env.BASE_URL.replace(/\/$/, '') : '';
+    const keySounds = [
+      new Audio(`${basePath}/sounds/keyboard1.mp3`),
+      new Audio(`${basePath}/sounds/keyboard2.mp3`),
+      new Audio(`${basePath}/sounds/keyboard3.mp3`),
+      new Audio(`${basePath}/sounds/keyboard4.mp3`)
+    ];
 
+    function playBootKeySound(isThock = false) {
+      try {
+        const index = isThock ? (Math.random() < 0.5 ? 1 : 3) : (Math.random() < 0.5 ? 0 : 2);
+        const clone = keySounds[index].cloneNode() as HTMLAudioElement;
+        const baseVol = isThock ? 0.25 : 0.18;
+        
+        clone.volume = Math.max(0.08, baseVol * (0.85 + Math.random() * 0.3));
+        clone.playbackRate = 1.15 + Math.random() * 0.25;
+        clone.play().catch(() => {});
+      } catch (e) {}
+    }
+
+    // KAPI VURMA SESİNİ OYNATMA (100% KESİN NET WAV/MP3 DOM AUDIO YÖNTEMİ)
+    function playKnockSoundDirectly() {
+      try {
+        if (knockAudioSample) {
+          knockAudioSample.currentTime = 0;
+          knockAudioSample.volume = 1.0;
+          const p = knockAudioSample.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch((err) => {
+              console.error("DOM Audio Play Error:", err);
+              const altAudio = new Audio(`${basePath}/sounds/knock.wav`);
+              altAudio.volume = 1.0;
+              altAudio.play().catch(() => {});
+            });
+          }
+        } else {
+          const altAudio = new Audio(`${basePath}/sounds/knock.wav`);
+          altAudio.volume = 1.0;
+          altAudio.play().catch(() => {});
+        }
+      } catch (err) {
+        console.error("Knock play exception:", err);
+      }
+    }
+
+    let hasStarted = false;
+    let easterEggActive = false;
+    let easterEggState = 'IDLE';
+    let canProceedCtrlX = false;
+    let idleTimer: any = null;
+
+    // --- MATRIX EASTER EGG SİSTEMİ ---
+    function startIdleTimer() {
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        if (!hasStarted && !easterEggActive) {
+          triggerMatrixEasterEgg();
+        }
+      }, 30000); // 30 saniye inaktivite
+    }
+
+    function resetIdleTimerOnInput() {
+      if (!easterEggActive && !hasStarted) {
+        startIdleTimer();
+      }
+    }
+
+    // Açık Fıstık Yeşili Daktilo Yazdırma Fonksiyonu (Daktilo Tuş Sesleri Aktif)
+    function typePistachioTextRandom(text: string, baseSpeed: number, randomVariance: number, onComplete?: () => void) {
+      const lineDiv = document.createElement('div');
+      lineDiv.className = 'matrix-pistachio-text';
+      bootText.appendChild(lineDiv);
+
+      let charIndex = 0;
+      function step() {
+        if (charIndex < text.length) {
+          lineDiv.textContent += text[charIndex];
+          playBootKeySound(false); // Daktilo harf vurma sesi
+          charIndex++;
+          const delay = baseSpeed + Math.random() * randomVariance;
+          setTimeout(step, delay);
+        } else {
+          if (onComplete) onComplete();
+        }
+      }
+      step();
+    }
+
+    // Normal Boot Akışı
+    function executeStandardBoot() {
+      hasStarted = true;
+      commandInput.disabled = true;
+      welcomeBanner.style.display = 'none';
+      bootInputContainer.style.display = 'none';
+      
+      const startupAudio = new Audio(`${basePath}/sounds/startup.mp3`);
+      startupAudio.volume = 0.5;
+      startupAudio.play().catch(() => {});
+
+      let lineIndex = 0;
+      
+      function printLine() {
+        if (lineIndex < bootLines.length) {
+          const p = document.createElement('div');
+          p.textContent = bootLines[lineIndex];
+          bootText.appendChild(p);
+          lineIndex++;
+          
+          const delay = Math.random() * 200 + 70;
+          setTimeout(printLine, delay);
+        } else {
+          setTimeout(() => {
+            finishBootAndRedirect();
+          }, 800);
+        }
+      }
+      
+      printLine();
+    }
+
+    // Yönlendirme ve Boot Ekranını Kaldırma
+    function finishBootAndRedirect() {
+      document.body.classList.add('trigger-retina-burn');
+      document.documentElement.classList.add('skip-boot'); 
+      
+      bootScreen.classList.add('boot-fade-out');
+      document.body.style.overflow = ''; 
+      sessionStorage.setItem('authopsy_booted', 'true'); 
+      
+      setTimeout(() => {
+        bootScreen.remove();
+      }, 600);
+      
+      setTimeout(() => {
+        document.body.classList.remove('trigger-retina-burn');
+      }, 4000);
+    }
+
+    // --- MATRIX EASTER EGG AKIŞI ---
+    function triggerMatrixEasterEgg() {
+      easterEggActive = true;
+      easterEggState = '30S_TRIGGERED';
+      commandInput.disabled = true;
+      
+      welcomeBanner.style.display = 'none';
+      bootInputContainer.style.display = 'none';
+      bootText.innerHTML = '';
+
+      // Sol üst hizalamaya geç
+      bootTextContainer.classList.remove('mt-auto');
+      bootTextContainer.classList.add('mt-0', 'mb-auto', 'pt-2', 'sm:pt-4');
+
+      // 3 saniye sonra "Wake up, Neo..." yazar
+      setTimeout(() => {
+        easterEggState = 'WAKE_UP_TYPING';
+        typePistachioTextRandom("Wake up, Neo...", 70, 100, () => {
+          easterEggState = 'WAITING_FOR_INTERACTION_1';
+        });
+      }, 3000);
+    }
+
+    // MATRIX ETKİLEŞİM DİNLEYİCİSİ
+    function handleMatrixInteraction(e: Event) {
+      if (knockAudioSample) {
+        knockAudioSample.load();
+      }
+
+      if (!easterEggActive) return;
+
+      // AŞAMA 1: "Wake up, Neo..." yazısı sonrası İLK ETKİLEŞİM
+      if (easterEggState === 'WAITING_FOR_INTERACTION_1') {
+        easterEggState = 'THE_MATRIX_HAS_YOU_TYPING';
+        bootText.innerHTML = '';
+        canProceedCtrlX = false;
+
+        // Yavaş ve insansı daktilo efektiyle "The Matrix has you..." yazar
+        typePistachioTextRandom("The Matrix has you...", 110, 140, () => {
+          easterEggState = 'WAITING_FOR_CTRL_X';
+          
+          // Yazı bittiğinde 6 SANİYE BOYUNCA GEÇİLEMEZ KİLİT BAŞLAR
+          setTimeout(() => {
+            canProceedCtrlX = true;
+            const promptDiv = document.createElement('div');
+            promptDiv.className = 'matrix-pistachio-text text-xs sm:text-sm mt-4 animate-pulse opacity-80';
+            promptDiv.textContent = '[Press CTRL + X to proceed]';
+            bootText.appendChild(promptDiv);
+          }, 6000);
+        });
+      }
+      // AŞAMA 2: SADECE CTRL + X BASILDIĞINDA VE 6 SANİYELİK KİLİT BİTTİĞİNDE GEÇER!
+      else if (easterEggState === 'WAITING_FOR_CTRL_X' && canProceedCtrlX) {
+        if (e.type === 'keydown') {
+          const kbEvent = e as KeyboardEvent;
+          const isCtrlX = (kbEvent.ctrlKey || kbEvent.metaKey) && kbEvent.key.toLowerCase() === 'x';
+
+          if (isCtrlX) {
+            if (kbEvent.cancelable) kbEvent.preventDefault();
+            
+            easterEggState = 'WHITE_RABBIT_TYPING';
+            bootText.innerHTML = '';
+            canProceedCtrlX = false;
+
+            // Daktilo harf sesleriyle "Follow the white rabbit." yazar
+            typePistachioTextRandom("Follow the white rabbit.", 100, 120, () => {
+              easterEggState = 'WHITE_RABBIT_WAITING';
+
+              // 7 saniye ekran kalır
+              setTimeout(() => {
+                easterEggState = 'KNOCK_KNOCK_NEO_INSTANT';
+                bootText.innerHTML = '';
+
+                // SİZİN İSTEĞİNİZ: "Knock, knock, Neo." DİREKT EKRANA GELİR!
+                const knockDiv = document.createElement('div');
+                knockDiv.className = 'matrix-pistachio-text';
+                knockDiv.textContent = "Knock, knock, Neo.";
+                bootText.appendChild(knockDiv);
+                
+                // Kalın mekanik tuş sesi (Thock)
+                playBootKeySound(true);
+
+                // 4 saniye sonra %100 GERÇEK VE NET YENİ KAPI VURMA SESİ ÇALAR
+                setTimeout(() => {
+                  easterEggState = 'KNOCK_AUDIO';
+                  
+                  // 100% GARANTİLİ KAPI VURMA SESİ
+                  playKnockSoundDirectly();
+
+                  // Ses bittikten 5 saniye sonra boot tamamlanır ve yönlendirilir
+                  setTimeout(() => {
+                    easterEggState = 'BOOT_REDIRECT';
+                    bootTextContainer.classList.remove('mt-0', 'mb-auto', 'pt-2', 'sm:pt-4');
+                    bootTextContainer.classList.add('mt-auto');
+                    bootText.innerHTML = '';
+                    executeStandardBoot();
+                  }, 5000);
+
+                }, 4000);
+
+              }, 7000);
+            });
+          }
+        }
+      }
+    }
+
+    // Global Etkileşim Dinleyicilerini Bağla
+    window.addEventListener('keydown', handleMatrixInteraction);
+    window.addEventListener('click', handleMatrixInteraction);
+    window.addEventListener('touchstart', handleMatrixInteraction);
+
+    // Komut Satırı İnaktivite Zamanlayıcısı
+    commandInput.addEventListener('input', resetIdleTimerOnInput);
     commandInput.addEventListener('keydown', (e) => {
-      if (hasStarted) return;
+      resetIdleTimerOnInput();
+
+      if (e.key === "Backspace" || e.key === "Enter" || e.key === " ") {
+        playBootKeySound(true);
+      } else if (e.key.length === 1) {
+        playBootKeySound(false);
+      }
+
+      if (hasStarted || easterEggActive) return;
 
       if (e.key === 'Enter') {
         const val = commandInput.value.trim().toLowerCase();
         
         if (val === 'boot' || val === 'start' || val === 'run') {
-          hasStarted = true;
-          commandInput.disabled = true;
-          welcomeBanner.style.display = 'none';
-          bootInputContainer.style.display = 'none';
-
-          const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
-          const startupAudio = new Audio(`${basePath}/sounds/startup.mp3`);
-          startupAudio.volume = 0.5;
-          
-          startupAudio.play().catch((err) => {
-            console.error("Startup audio playback error:", err);
-          });
-
-          let lineIndex = 0;
-          
-          function printLine() {
-            if (lineIndex < bootLines.length) {
-              const p = document.createElement('div');
-              p.textContent = bootLines[lineIndex];
-              bootText.appendChild(p);
-              lineIndex++;
-              
-              const delay = Math.random() * 200 + 70;
-              setTimeout(printLine, delay);
-            } else {
-              setTimeout(() => {
-                document.body.classList.add('trigger-retina-burn');
-                document.documentElement.classList.add('skip-boot'); 
-                
-                bootScreen.classList.add('boot-fade-out');
-                document.body.style.overflow = ''; 
-                sessionStorage.setItem('authopsy_booted', 'true'); 
-                
-                setTimeout(() => {
-                  bootScreen.remove();
-                }, 600);
-                
-                setTimeout(() => {
-                  document.body.classList.remove('trigger-retina-burn');
-                }, 4000);
-                
-              }, 800);
-            }
-          }
-          
-          printLine();
+          if (idleTimer) clearTimeout(idleTimer);
+          executeStandardBoot();
         } else {
           const errP = document.createElement('div');
           errP.textContent = `zsh: command not found: ${val}. Type "boot" to start.`;
@@ -205,6 +437,8 @@
         }
       }
     });
+
+    startIdleTimer();
   }
 
   runBootSequence();

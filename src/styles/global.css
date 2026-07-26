@@ -97,7 +97,7 @@ body.crt-scroll-lock {
   pointer-events: none;
 }
 
-/* Scroll konteyneri: filter burada uygulanır, transform/perspective yok */
+/* Scroll konteyneri */
 #crt-viewport {
   position: fixed;
   inset: 0;
@@ -109,7 +109,6 @@ body.crt-scroll-lock {
   -webkit-overflow-scrolling: touch;
   background-color: var(--crt-bg);
   color: var(--crt-green);
-  text-shadow: 0 0 4px rgba(0, 255, 102, 0.3);
 }
 
 #crt-viewport.crt-barrel-active {
@@ -118,21 +117,11 @@ body.crt-scroll-lock {
 
 body {
   background-color: var(--crt-bg) !important;
-  color: var(--crt-green) !important;
-}
-
-#crt-viewport a,
-#crt-viewport span,
-#crt-viewport h1,
-#crt-viewport h2,
-#crt-viewport h3,
-#crt-viewport p {
-  color: var(--crt-green) !important;
+  color: var(--crt-green);
 }
 
 /*
  * Efekt katmanı #crt-viewport DIŞINDA tutulmalı.
- * filter/transform ata üzerinde fixed öğeleri scroll konteynerine kilitler.
  */
 #crt-screen-fx {
   position: fixed;

@@ -9,12 +9,25 @@ const { title = "Section", full_screen = false, className = "" } = Astro.props;
 
 <section
   id={title.toLowerCase().replaceAll(" ", "")}
-  class={`${full_screen ? "h-screen" : ""} px-4 py-10 w-screen !overflow-x-hidden ${className}`}
+  class={`${full_screen ? "h-screen" : ""} px-4 py-8 w-screen !overflow-x-hidden relative z-20 ${className}`}
 >
-  <div class="w-full grid place-items-center">
-    <h2 class="text-4xl md:text-6xl text-center">{`<${title} />`}</h2>
+  <div class="w-full grid place-items-center my-2">
+    <h2 class="crt-section-title text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold uppercase text-center tracking-[0.2em] select-none">
+      {title}
+    </h2>
   </div>
-  <div class="w-full mt-10 px-4">
+
+  <div class="w-full mt-6 px-4">
     <slot />
   </div>
 </section>
+
+<style>
+  .crt-section-title {
+    font-family: "VT220", "DejaVu Sans Mono", monospace !important;
+    font-weight: bold !important;
+    color: #00ff66 !important;
+    text-shadow: -2px 0 #ff0044, 2px 0 #00ff66, 0 0 12px rgba(0, 255, 102, 0.5) !important;
+    letter-spacing: 0.2em !important;
+  }
+</style>

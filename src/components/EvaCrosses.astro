@@ -1,0 +1,213 @@
+---
+// Akıcı Işık Hüzmeleri (Bireysel 3D Parallax Katman Sarmallarıyla)
+---
+
+<div class="eva-light-container pointer-events-none fixed inset-0 overflow-hidden z-[5]">
+  <!-- Hüzme 1: BÜYÜK YAKIN ÖN PLAN (En Yakın Parallax Katmanı) -->
+  <div class="eva-parallax-wrapper ray-fg-wrap absolute inset-0 pointer-events-none">
+    <div class="eva-ray-cross ray-foreground pointer-events-auto" role="button" aria-label="Foreground Large Light Ray">
+      <div class="ray-v"></div>
+      <div class="ray-h"></div>
+      <div class="ray-flare"></div>
+    </div>
+  </div>
+
+  <!-- Hüzme 2: SAĞ KENAR HÜZMESİ (Orta Parallax Katmanı) -->
+  <div class="eva-parallax-wrapper ray-mid-wrap absolute inset-0 pointer-events-none">
+    <div class="eva-ray-cross ray-midground pointer-events-auto" role="button" aria-label="Right Side Light Ray">
+      <div class="ray-v"></div>
+      <div class="ray-h"></div>
+      <div class="ray-flare"></div>
+    </div>
+  </div>
+
+  <!-- Hüzme 3: KÜÇÜK UZAK ARKA PLAN (Derin Parallax Katmanı) -->
+  <div class="eva-parallax-wrapper ray-bg-wrap absolute inset-0 pointer-events-none">
+    <div class="eva-ray-cross ray-background pointer-events-auto" role="button" aria-label="Distant Background Light Ray">
+      <div class="ray-v"></div>
+      <div class="ray-h"></div>
+      <div class="ray-flare"></div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .eva-light-container {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+  }
+
+  .eva-parallax-wrapper {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  /* Çarmıh Formundaki Akıcı Işık Hüzmesi */
+  .eva-ray-cross {
+    position: absolute;
+    cursor: pointer;
+    transform-origin: center center;
+    transition: opacity 0.4s ease, filter 0.4s ease;
+    will-change: transform, opacity, filter;
+  }
+
+  /* FARE ÜZERİNE GELDİĞİNDE HAREKET KESİLMEZ, PARLAKLIK ARTAR */
+  .eva-ray-cross:hover {
+    opacity: 1 !important;
+    filter: blur(2.5px) brightness(1.5) drop-shadow(0 0 35px rgba(0, 255, 102, 1)) !important;
+  }
+
+  /* Tıklandığında Anlık Parlaması */
+  .eva-ray-cross.click-flash {
+    filter: blur(1.5px) brightness(1.9) drop-shadow(0 0 45px #00ff66) !important;
+    opacity: 1 !important;
+  }
+
+  /* Dikey Işık Hüzmesi */
+  .eva-ray-cross .ray-v {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 22px;
+    height: 100%;
+    transform: translateX(-50%);
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 255, 102, 0) 0%,
+      rgba(0, 255, 102, 0.35) 20%,
+      rgba(170, 255, 205, 0.85) 50%,
+      rgba(0, 255, 102, 0.35) 80%,
+      rgba(0, 255, 102, 0) 100%
+    );
+    filter: blur(4.5px);
+    border-radius: 999px;
+  }
+
+  /* Yatay Işık Hüzmesi */
+  .eva-ray-cross .ray-h {
+    position: absolute;
+    top: 28%;
+    left: 0;
+    width: 100%;
+    height: 22px;
+    transform: translateY(-50%);
+    background: linear-gradient(
+      to right,
+      rgba(0, 255, 102, 0) 0%,
+      rgba(0, 255, 102, 0.35) 20%,
+      rgba(170, 255, 205, 0.85) 50%,
+      rgba(0, 255, 102, 0.35) 80%,
+      rgba(0, 255, 102, 0) 100%
+    );
+    filter: blur(4.5px);
+    border-radius: 999px;
+  }
+
+  /* Kesişimdeki Enerji Halesi */
+  .eva-ray-cross .ray-flare {
+    position: absolute;
+    top: 28%;
+    left: 50%;
+    width: 95px;
+    height: 95px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(0, 255, 102, 0.55) 45%,
+      rgba(0, 255, 102, 0) 75%
+    );
+    filter: blur(7px);
+    border-radius: 50%;
+  }
+
+  /* --- DAĞINIK VE KÜÇÜLTÜLMÜŞ HÜZME YERLEŞİMLERİ --- */
+
+  /* 1. BÜYÜK YAKIN ÖN PLAN (Sol Üst) */
+  .ray-foreground {
+    width: 260px;
+    height: 520px;
+    top: 16%;
+    left: 1%;
+    opacity: 0.92;
+    filter: drop-shadow(0 0 25px rgba(0, 255, 102, 0.85));
+    animation: wanderForeground 16s ease-in-out infinite alternate, rayShimmerPulse 4s ease-in-out infinite alternate;
+  }
+
+  /* 2. SAĞ KENAR HÜZMESİ (Sağ Kenar / Boyut Küçültüldü) */
+  .ray-midground {
+    width: 110px;
+    height: 230px;
+    top: 48%;
+    right: 0.2%;
+    left: auto;
+    opacity: 0.72;
+    animation: wanderRightSide 19s ease-in-out 1s infinite alternate, rayShimmerPulse 5s ease-in-out 0.8s infinite alternate;
+  }
+
+  /* 3. KÜÇÜK UZAK ARKA PLAN (Sol-Orta İç Derinlik / Silik) */
+  .ray-background {
+    width: 80px;
+    height: 160px;
+    top: 48%;
+    left: 20%;
+    opacity: 0.38;
+    animation: wanderBackground 15s ease-in-out 3s infinite alternate, rayShimmerPulse 3.5s ease-in-out 1.5s infinite alternate;
+  }
+
+  /* Rotalar */
+  @keyframes wanderForeground {
+    0% { transform: translate(0px, 0px) rotate(0deg); }
+    50% { transform: translate(45px, 30px) rotate(1.8deg); }
+    100% { transform: translate(-25px, -35px) rotate(-1deg); }
+  }
+
+  @keyframes wanderRightSide {
+    0% { transform: translate(0px, 0px) rotate(0deg); }
+    50% { transform: translate(25px, 35px) rotate(1.5deg); }
+    100% { transform: translate(12px, -25px) rotate(-1deg); }
+  }
+
+  @keyframes wanderBackground {
+    0% { transform: translate(0px, 0px) rotate(0deg); }
+    50% { transform: translate(-25px, -30px) rotate(2.5deg); }
+    100% { transform: translate(30px, 25px) rotate(-2deg); }
+  }
+
+  @keyframes rayShimmerPulse {
+    0% { filter: blur(4.5px) drop-shadow(0 0 12px rgba(0, 255, 102, 0.4)); }
+    50% { filter: blur(3.5px) drop-shadow(0 0 25px rgba(0, 255, 102, 0.75)); }
+    100% { filter: blur(5px) drop-shadow(0 0 15px rgba(0, 255, 102, 0.45)); }
+  }
+</style>
+
+<script>
+  // Tıklandığında Hüzmenin Hareketini Kesmeden Parlamasını Sağlama
+  function initEvaRayClickFeedback() {
+    const rayCrosses = document.querySelectorAll('.eva-ray-cross');
+    
+    rayCrosses.forEach((ray) => {
+      ray.addEventListener('click', (e) => {
+        e.stopPropagation();
+        
+        ray.classList.remove('click-flash');
+        void (ray as HTMLElement).offsetWidth;
+        ray.classList.add('click-flash');
+        
+        setTimeout(() => {
+          ray.classList.remove('click-flash');
+        }, 500);
+      });
+    });
+  }
+
+  initEvaRayClickFeedback();
+  document.addEventListener('astro:page-load', initEvaRayClickFeedback);
+</script>

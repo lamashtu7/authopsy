@@ -1,35 +1,124 @@
 ---
-import { Image } from "astro:assets";
-import HeroImg from "@/hero.png";
 import { QUOTE, SITE_TITLE } from "@/consts";
+import EvaCrosses from "@/components/EvaCrosses.astro";
+import EvaSpear from "@/components/EvaSpear.astro";
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <!-- Arka plan binary akışı kavis viewport'una sabitlendi -->
 <div class="hero-bg hidden md:block absolute inset-0 hero-bg-animate pointer-events-none opacity-40"></div>
 
+<!-- Evangelion Tarzı Yeşil Lazer Çarmıhlar & Longinus Mızrağı Katmanı -->
+<EvaCrosses />
+<EvaSpear />
+
 <section
-  class="min-h-[80vh] !z-[20] relative w-full flex flex-col md:flex-row items-center justify-center gap-8 py-12 px-4"
+  class="min-h-[calc(100vh-4rem)] md:min-h-[calc(100vh-4.5rem)] z-10 relative w-full flex flex-col md:flex-row items-center justify-between gap-8 pt-0 pb-12 px-4"
   id="hero"
 >
-  <div class="grid place-items-center flex-1">
-    <div class="text-center">
-      <!-- Yazı tipi ve kavis uyumu için text-shadow güçlendirildi -->
-      <h1 class="font-bold text-5xl md:text-7xl crt-text-glow">{`<${SITE_TITLE} />`}</h1>
-      <h2 class="text-xl md:text-2xl opacity-95 mt-4">
-        {QUOTE}
-      </h2>
+  <div class="grid place-items-center flex-1 py-8 relative z-20">
+    <div class="authopsy-logo-wrapper flex flex-col items-center justify-center text-center">
+
+      <!-- Tüplü Monitör (CRT Tube) Fosfor Işımalı Logo Başlık (Daha Küçük & İnteraktif Değil) -->
+      <h1 
+        class="crt-tube-logo-title font-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-[0.16em] uppercase relative select-none"
+        data-text={SITE_TITLE}
+      >
+        {SITE_TITLE}
+      </h1>
+
+      <!-- Slogan (Memory Dump - Yan çizgiler/oklar kaldırıldı) -->
+      <div class="flex items-center justify-center mt-4 opacity-90 select-none">
+        <h2 class="crt-tube-quote text-xs sm:text-sm md:text-base font-mono tracking-[0.25em] text-[#ff4141] uppercase">
+          {QUOTE}
+        </h2>
+      </div>
+
     </div>
   </div>
-  <div class="flex-1 max-w-md w-full">
-    <Image
-      alt="Hero"
-      src={HeroImg}
-      class="brightness-200 w-full scale-90 invert drop-shadow-[0_0_15px_rgba(0,255,102,0.4)]"
-    />
+  <div class="hidden md:flex flex-1 max-w-xl w-full justify-end items-start relative z-10 h-full min-h-[300px]">
+    <div class="relative w-full max-w-md md:max-w-lg md:absolute md:-top-36 md:right-0 md:h-[calc(100%+36rem)] flex items-start justify-center overflow-hidden">
+      <img
+        alt="Hero Glitch GIF"
+        src={`${basePath}/gifs/glitch.gif`}
+        class="hero-gif-blend w-full h-full object-cover object-top pointer-events-none"
+      />
+    </div>
   </div>
 </section>
 
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700;900&family=Orbitron:wght@800;900&family=Share+Tech+Mono&display=swap');
+
+  .hero-gif-blend {
+    /* Pembe/mor renkleri CRT matris yeşiline döndüren renk filtresi ve sola yatay çevirme */
+    filter: hue-rotate(110deg) saturate(130%);
+    transform: scaleX(-1);
+  }
+
+  /* --- TÜPLÜ MONİTÖR (CRT TUBE) FOSFOR IŞIMASI LOGO STYLES --- */
+  .authopsy-logo-wrapper {
+    perspective: 900px;
+  }
+
+  .crt-tube-logo-title {
+    font-family: 'Orbitron', 'Chakra Petch', sans-serif !important;
+    font-weight: 900 !important;
+    color: #ffffff;
+    
+    /* Tüplü Monitör Cam Yüzey Kavis Bükülmesi (Sabit Statik) */
+    transform: rotateX(5deg) rotateY(-2deg) translateZ(0);
+    transform-style: preserve-3d;
+    
+    /* Tüplü Monitör Fosfor CRT Işıması (CRT Green Phosphor Glow) */
+    text-shadow: 
+      0 0 6px #00ff66,
+      0 0 16px #00ff66,
+      0 0 32px rgba(0, 255, 102, 0.85),
+      0 0 60px rgba(0, 255, 102, 0.5),
+      0 0 90px rgba(0, 255, 102, 0.25);
+    
+    animation: crtTubePhosphorBloom 3.5s ease-in-out infinite alternate;
+  }
+
+  .crt-tube-quote {
+    font-family: 'Share Tech Mono', monospace !important;
+    color: #ff4141 !important;
+    text-shadow: 0 0 8px rgba(255, 65, 65, 0.8), 0 0 16px rgba(255, 65, 65, 0.4);
+  }
+
+  /* Tüplü Monitör Fosfor Titreşimi & Işık Halesi */
+  @keyframes crtTubePhosphorBloom {
+    0% {
+      text-shadow: 
+        0 0 5px #00ff66,
+        0 0 14px #00ff66,
+        0 0 28px rgba(0, 255, 102, 0.75),
+        0 0 50px rgba(0, 255, 102, 0.4);
+      filter: brightness(98%);
+    }
+    50% {
+      text-shadow: 
+        0 0 8px #00ff66,
+        0 0 20px #00ff66,
+        0 0 40px rgba(0, 255, 102, 0.9),
+        0 0 70px rgba(0, 255, 102, 0.6);
+      filter: brightness(108%);
+    }
+    100% {
+      text-shadow: 
+        0 0 6px #00ff66,
+        0 0 15px #00ff66,
+        0 0 30px rgba(0, 255, 102, 0.8),
+        0 0 55px rgba(0, 255, 102, 0.45);
+      filter: brightness(100%);
+    }
+  }
+</style>
+
 <script is:inline>
+  // Arka Plan Binary Akışı
   const hero_bg = document.querySelector(".hero-bg-animate");
 
   if (hero_bg) {
@@ -41,4 +130,63 @@ import { QUOTE, SITE_TITLE } from "@/consts";
       hero_bg.textContent = binaryText;
     }, 300);
   }
+
+  // PARALLAX SCROLLING EFFECT (EvaCrosses Bireysel 3D Parallax Katmanları)
+  function initParallaxScroll() {
+    const logoWrapper = document.querySelector('.authopsy-logo-wrapper');
+    const heroGif = document.querySelector('.hero-gif-blend');
+    const heroBg = document.querySelector('.hero-bg');
+    
+    // EvaCrosses Bireysel Katman Sarmalları (Farklı Derinlik Hızları)
+    const rayFgWrap = document.querySelector('.ray-fg-wrap');
+    const rayMidWrap = document.querySelector('.ray-mid-wrap');
+    const rayBgWrap = document.querySelector('.ray-bg-wrap');
+    
+    let ticking = false;
+
+    function updateParallax() {
+      const scrolled = window.scrollY;
+
+      // 1. Logo ve Başlık Katmanı
+      if (logoWrapper) {
+        (logoWrapper as HTMLElement).style.transform = `translate3d(0, ${scrolled * 0.38}px, 0)`;
+        (logoWrapper as HTMLElement).style.opacity = `${Math.max(0, 1 - scrolled / 600)}`;
+      }
+
+      // 2. Sağ Çarmıh GIF Katmanı
+      if (heroGif) {
+        (heroGif as HTMLElement).style.transform = `translate3d(0, ${scrolled * 0.18}px, 0) scaleX(-1)`;
+      }
+
+      // 3. EvaCrosses BİREYSEL 3D PARALLAX HIZLARI:
+      if (rayFgWrap) {
+        (rayFgWrap as HTMLElement).style.transform = `translate3d(0, ${scrolled * 0.65}px, 0)`;
+      }
+      if (rayMidWrap) {
+        (rayMidWrap as HTMLElement).style.transform = `translate3d(0, ${scrolled * 0.40}px, 0)`;
+      }
+      if (rayBgWrap) {
+        (rayBgWrap as HTMLElement).style.transform = `translate3d(0, ${scrolled * 0.20}px, 0)`;
+      }
+
+      // 4. İkili Kod Akışı Katmanı
+      if (heroBg) {
+        (heroBg as HTMLElement).style.transform = `translate3d(0, ${scrolled * 0.25}px, 0)`;
+      }
+
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateParallax);
+        ticking = true;
+      }
+    }, { passive: true });
+
+    updateParallax();
+  }
+
+  initParallaxScroll();
+  document.addEventListener('astro:page-load', initParallaxScroll);
 </script>

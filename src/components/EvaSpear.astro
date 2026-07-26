@@ -1,0 +1,266 @@
+---
+// Evangelion Spear of Longinus — True Drill Spin, Hypersonic Trajectory & + Cross Birth Flare
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<div class="eva-spear-layer">
+  <!-- Evangelion + Haç Şeklinde Süper Parlak Kırmızı Doğuş Flaş Katmanı -->
+  <div class="spear-birth-container">
+    <div class="spear-birth-core"></div>
+    <div class="spear-cross-ray-h"></div>
+    <div class="spear-cross-ray-v"></div>
+  </div>
+
+  <!-- 1. UÇUŞ YÖRÜNGESİ -->
+  <div class="spear-flight-track">
+    <!-- 2. NİŞANGAH -->
+    <div class="spear-aim">
+      <!-- 3. MERMİ DÖNÜŞÜ -->
+      <div class="spear-drill-spin">
+        <!-- 4. DİKLEŞTİRİCİ -->
+        <div class="spear-straighten">
+          
+          <!-- 12 Katmanlı 3D Gövde -->
+          <div class="spear-3d-stack">
+            <img src={`${basePath}/spear.png`} alt="" class="sp-layer sp-1" draggable="false" />
+            <img src={`${basePath}/spear.png`} alt="" class="sp-layer sp-2" draggable="false" />
+            <img src={`${basePath}/spear.png`} alt="" class="sp-layer sp-3" draggable="false" />
+            <img src={`${basePath}/spear.png`} alt="" class="sp-layer sp-4" draggable="false" />
+            <img src={`${basePath}/spear.png`} alt="" class="sp-layer sp-5" draggable="false" />
+            <img src={`${basePath}/spear.png`} alt="" class="sp-layer sp-6" draggable="false" />
+            <img src={`${basePath}/spear.png`} alt="" class="sp-layer sp-7" draggable="false" />
+            <img src={`${basePath}/spear.png`} alt="" class="sp-layer sp-8" draggable="false" />
+            <img src={`${basePath}/spear.png`} alt="" class="sp-layer sp-9" draggable="false" />
+            <img src={`${basePath}/spear.png`} alt="" class="sp-layer sp-10" draggable="false" />
+            <img src={`${basePath}/spear.png`} alt="" class="sp-layer sp-11" draggable="false" />
+            <img src={`${basePath}/spear.png`} alt="" class="sp-layer sp-12" draggable="false" />
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  :root {
+    /* Çatal ucu dikleştirme (Matris eksenine tam kilitli) */
+    --resim-diklestirme-acisi: -45deg; 
+    /* Mızrak duruş açısı */
+    --nisangah-yonu-z: 208deg;
+    /* Kameraya yatay duruş */
+    --kameraya-yatis-x: -80deg;
+  }
+
+  /* ════ ANA UZAY (CRT Tüp Kavis Filtresi Entegre) ════ */
+  .eva-spear-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    overflow: hidden;
+    perspective: 1500px; 
+    perspective-origin: center;
+
+    /* CRT Monitör Camı Kavis Bükülmesi (Barrel Distortion) */
+    -webkit-filter: url("#crt-barrel-distort");
+    filter: url("#crt-barrel-distort");
+    will-change: filter, transform;
+  }
+
+  /* ════ ZİNCİRLEME 3D KORUMASI ════ */
+  .spear-flight-track, 
+  .spear-aim, 
+  .spear-drill-spin, 
+  .spear-straighten, 
+  .spear-3d-stack {
+    position: absolute;
+    width: 100%; height: 100%;
+    transform-style: preserve-3d;
+  }
+
+  /* ════ EVANGELION + HAÇ UZAK KÜÇÜK MUĞLAK DOĞUŞ FLAŞI (24 Saniyede Bir) ════ */
+  .spear-birth-container {
+    position: absolute;
+    top: 40%;
+    left: 61.3%;
+    width: 50px;
+    height: 50px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 5;
+    animation: birthFlashAnim 24s linear infinite;
+  }
+
+  /* Merkez Muğlak / Puslu Küçük Çekirdek */
+  .spear-birth-core {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 22px;
+    height: 22px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(255, 180, 200, 0.7) 0%,
+      rgba(255, 40, 70, 0.35) 45%,
+      rgba(180, 20, 50, 0.15) 75%,
+      transparent 100%
+    );
+    filter: blur(2px) drop-shadow(0 0 10px rgba(255, 30, 60, 0.45));
+  }
+
+  /* Muğlak Yumuşak İnce Yatay Işın */
+  .spear-cross-ray-h {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 60px;
+    height: 4px;
+    transform: translate(-50%, -50%);
+    border-radius: 2px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 50, 80, 0.3) 25%,
+      rgba(255, 200, 215, 0.6) 50%,
+      rgba(255, 50, 80, 0.3) 75%,
+      transparent 100%
+    );
+    filter: blur(2.5px) drop-shadow(0 0 8px rgba(255, 30, 60, 0.4));
+  }
+
+  /* Muğlak Yumuşak İnce Dikey Işın */
+  .spear-cross-ray-v {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 4px;
+    height: 60px;
+    transform: translate(-50%, -50%);
+    border-radius: 2px;
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(255, 50, 80, 0.3) 25%,
+      rgba(255, 200, 215, 0.6) 50%,
+      rgba(255, 50, 80, 0.3) 75%,
+      transparent 100%
+    );
+    filter: blur(2.5px) drop-shadow(0 0 8px rgba(255, 30, 60, 0.4));
+  }
+
+  /* Muğlak & Eterik Haç Parlama Animasyonu */
+  @keyframes birthFlashAnim {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.25) rotate(0deg);
+      filter: blur(3.5px);
+    }
+    1.5% {
+      opacity: 0.65;
+      transform: translate(-50%, -50%) scale(0.85) rotate(45deg);
+      filter: blur(2px);
+    }
+    4% {
+      opacity: 0.4;
+      transform: translate(-50%, -50%) scale(0.65) rotate(90deg);
+      filter: blur(2.5px);
+    }
+    7% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.25) rotate(135deg);
+      filter: blur(4px);
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* ════ 1. UÇUŞ YÖRÜNGESİ (24 Saniyede Bir Tekrarlayan Uçuş) ════ */
+  .spear-flight-track {
+    top: 0; left: 0;
+    width: 320px; height: 320px;
+    animation: flightPath 24s cubic-bezier(0.5, 0, 1, 1) infinite;
+  }
+
+  @keyframes flightPath {
+    0% {
+      /* Doğuş noktası (0.3vw daha sağa kaydırıldı) */
+      transform: translate3d(68.7vw, 12vh, -2500px) scale(0.2);
+      opacity: 0;
+      filter: brightness(0.2) blur(4px);
+    }
+    1% {
+      opacity: 1;
+      filter: brightness(0.6) blur(1px);
+    }
+    /* %6.25 (1.5. Saniye): İlk 1.5 saniye boyunca yavaşça süzülür */
+    6.25% {
+      transform: translate3d(58.1vw, 34.5vh, -1700px) scale(1.48);
+      opacity: 0.95;
+      filter: brightness(1.1) blur(0.2px);
+    }
+    /* %7.9 (1.9. Saniye): 1.5s süzüldükten sonra 0.4 SANİYEDE ANLIK ŞİMŞEK HIZIYLA FIŞKIRIR */
+    7.9% {
+      transform: translate3d(22.7vw, 110vh, 1000px) scale(5.8);
+      opacity: 0;
+      filter: brightness(2.2) blur(4px) drop-shadow(0 0 70px rgba(255,0,50,1));
+    }
+    /* %7.9 -> %100 (~22.1 Saniye Bekleme Süresi): Tamamen görünmez kalır */
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* ════ 2. NİŞANGAH ════ */
+  .spear-aim {
+    transform: rotateZ(var(--nisangah-yonu-z)) rotateX(var(--kameraya-yatis-x));
+  }
+
+  /* ════ 3. MERMİ SPİNİ ════ */
+  .spear-drill-spin {
+    animation: drillSpin 10s linear infinite;
+  }
+  @keyframes drillSpin {
+    0%   { transform: rotateY(0deg); }
+    100% { transform: rotateY(3600deg); }
+  }
+
+  /* ════ 4. DİKLEŞTİRİCİ ════ */
+  .spear-straighten {
+    transform: rotateZ(var(--resim-diklestirme-acisi));
+  }
+
+  /* ════ 3D KALINLIK KATMANLARI ════ */
+  .sp-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    object-fit: contain;
+    backface-visibility: visible;
+  }
+
+  .sp-1  { transform: translateZ(-1.65px); filter: brightness(0.2); }
+  .sp-2  { transform: translateZ(-1.35px); filter: brightness(0.3); }
+  .sp-3  { transform: translateZ(-1.05px); filter: brightness(0.4); }
+  .sp-4  { transform: translateZ(-0.75px); filter: brightness(0.5); }
+  .sp-5  { transform: translateZ(-0.45px); filter: brightness(0.6); }
+  .sp-6  { transform: translateZ(-0.15px); filter: brightness(0.7); }
+  .sp-7  { transform: translateZ(0.15px);  filter: brightness(0.8); }
+  .sp-8  { transform: translateZ(0.45px);  filter: brightness(0.9); }
+  .sp-9  { transform: translateZ(0.75px);  filter: brightness(1.0); }
+  .sp-10 { transform: translateZ(1.05px);  filter: brightness(1.1); }
+  .sp-11 { transform: translateZ(1.35px);  filter: brightness(1.2); }
+  .sp-12 { 
+    transform: translateZ(1.65px);  
+    filter: brightness(1.3) drop-shadow(0 0 10px rgba(255, 30, 60, 0.8)); 
+  }
+
+  /* Mobil Cihazlar İçin Ufak Düzeltmeler */
+  @media (max-width: 768px) {
+    .spear-flight-track { width: 200px; height: 200px; }
+    .spear-birth-container { top: 12%; left: 68%; }
+  }
+</style>
