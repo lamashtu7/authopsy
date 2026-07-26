@@ -261,12 +261,9 @@ const basePath = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 
     function exitModal() {
       unlockScrollAndNavbar();
-      const homeLink = document.querySelector('.nav-link-item') as HTMLElement;
-      if (homeLink) {
-        homeLink.click();
-      } else {
-        window.location.href = basePath;
-      }
+      const rawBase = import.meta.env.BASE_URL || '/';
+      const basePath = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+      window.location.href = basePath;
     }
 
     function updateBoxesUI() {
@@ -333,7 +330,10 @@ const basePath = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 
         setTimeout(() => {
           overlay.style.opacity = '0';
-          if (mainArticleEl) mainArticleEl.classList.remove('hidden');
+          if (mainArticleEl) {
+            mainArticleEl.classList.remove('hidden');
+            mainArticleEl.style.display = 'grid';
+          }
           unlockScrollAndNavbar();
           setTimeout(() => {
             overlay.style.display = 'none';

@@ -300,14 +300,26 @@ import { SITE_TITLE, NAV_LINKS as links } from "@/consts";
     if (backBtn) {
       backBtn.onclick = (e) => {
         e.preventDefault();
-        window.history.back();
+        const rawBase = import.meta.env.BASE_URL || '/';
+        const basePath = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+        if (window.history.length > 1 && document.referrer && document.referrer.includes(window.location.host)) {
+          window.history.back();
+        } else {
+          window.location.href = basePath;
+        }
       };
     }
 
     if (forwardBtn) {
       forwardBtn.onclick = (e) => {
         e.preventDefault();
-        window.history.forward();
+        const rawBase = import.meta.env.BASE_URL || '/';
+        const basePath = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+        if (window.history.length > 1) {
+          window.history.forward();
+        } else {
+          window.location.href = basePath;
+        }
       };
     }
 
