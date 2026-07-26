@@ -124,16 +124,21 @@
   }, { passive: false });
 
   const bootLines = [
-    "AUTHOPSY BIOS (C) 2026, Core Infrastructure",
-    "INITIALIZING SECURE KERNEL v4.19...",
-    "RAM: 64432K OK",
-    "Checking NVRAM... OK",
-    "Mounting encrypted volumes........ [DONE]",
-    "NODE_CONNECT: IST-ANATOLIA........ [ESTABLISHED]",
-    "AUTH_USER: E.ELMACI............... [VERIFIED]",
-    "Decrypting lab access protocols... [OK]",
-    "Bypassing firewall................ [SUCCESS]",
-    "Loading graphical interface....... [READY]"
+    "AUTHOPSY QUANTUM MAINFRAME v12.8 [SYS_INIT]",
+    "0x0000 -> 0x7FFF [HIGH MEM MAP]",
+    "CRYO_TEMP: -273.14°C [0.01K OK]",
+    "HELIUM_PUMP: 14.2 BAR [NOMINAL]",
+    "VOLT_CORE: 1.24V | FREQ: 9.80 GHz",
+    "QUBIT_ARRAY: 1024/1024 [LOCKED]",
+    "COHERENCE_RATIO: 99.98% [STABLE]",
+    "Kyber-1024 Quantum Keys... [PASS]",
+    "NPU_TENSOR_TILES: 128x ONLINE",
+    "zfs://qpool0/neural/brain_v2 [MOUNTED]",
+    "NODE_LINK: IST-01 <---> TOKYO-09 [0.04ms]",
+    "SYS_ADMIN PERMISSION: [GRANTED]",
+    "AUTH_USER: root@authopsy [VERIFIED]",
+    "CRT PHOSPHOR BUFFER... [FLUSHED]",
+    "AUTHOPSY KERNEL READY. LAUNCHING SHELL..."
   ];
 
   function runBootSequence() {
@@ -267,7 +272,7 @@
           bootText.appendChild(p);
           lineIndex++;
           
-          const delay = Math.random() * 200 + 70;
+          const delay = Math.random() * 60 + 20;
           setTimeout(printLine, delay);
         } else {
           setTimeout(() => {
@@ -404,6 +409,113 @@
       }
     }
 
+    // --- MATRIX DIGITAL RAIN EASTER EGG (film tarzı aşağı akan kodlar) ---
+    function triggerMatrixRainSequence() {
+      easterEggActive = true;
+      commandInput.disabled = true;
+      welcomeBanner.style.display = 'none';
+      bootInputContainer.style.display = 'none';
+      bootText.innerHTML = '';
+
+      // Canvas elementini bootScreen içine ekle
+      const canvas = document.createElement('canvas');
+      canvas.id = 'matrix-rain-canvas';
+      canvas.className = 'absolute inset-0 w-full h-full z-40 pointer-events-none';
+      bootScreen.appendChild(canvas);
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        executeStandardBoot();
+        return;
+      }
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      const chars = "0123456789ABCDEFｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ";
+      const fontSize = 16;
+      const columns = Math.floor(canvas.width / fontSize);
+      const drops: number[] = [];
+
+      for (let i = 0; i < columns; i++) {
+        drops[i] = Math.floor(Math.random() * -50);
+      }
+
+      let animId: number;
+
+      function drawRain() {
+        if (!ctx) return;
+        ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.font = `${fontSize}px monospace`;
+
+        for (let i = 0; i < drops.length; i++) {
+          const char = chars[Math.floor(Math.random() * chars.length)];
+          const x = i * fontSize;
+          const y = drops[i] * fontSize;
+
+          // Öncü karakter açık yeşil/beyaz, takip edenler matrix yeşili
+          if (Math.random() > 0.85) {
+            ctx.fillStyle = "#ffffff";
+          } else {
+            ctx.fillStyle = "#00ff66";
+          }
+
+          ctx.fillText(char, x, y);
+
+          if (y > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i]++;
+        }
+        animId = requestAnimationFrame(drawRain);
+      }
+
+      drawRain();
+
+      let isAborting = false;
+      let canAbort = false;
+
+      function abortMatrixRain() {
+        if (!canAbort || isAborting) return;
+        isAborting = true;
+
+        cancelAnimationFrame(animId);
+        window.removeEventListener('resize', resizeCanvas);
+        window.removeEventListener('keydown', abortMatrixRain);
+        window.removeEventListener('click', abortMatrixRain);
+        window.removeEventListener('touchstart', abortMatrixRain);
+
+        canvas.remove();
+        bootText.innerHTML = '';
+        
+        // Simülasyondan çıkınca sistemi otomatık açma! Komut satırını ve başlığı geri getir, "boot" yazılmasını bekle.
+        easterEggActive = false;
+        welcomeBanner.style.display = 'block';
+        bootInputContainer.style.display = 'flex';
+        commandInput.disabled = false;
+        commandInput.value = '';
+        setTimeout(() => {
+          commandInput.focus();
+        }, 50);
+      }
+
+      // SADECE 5 saniye geçtikten sonra sessizce iptal kilitleri açılır
+      setTimeout(() => {
+        if (isAborting) return;
+        canAbort = true;
+
+        window.addEventListener('keydown', abortMatrixRain);
+        window.addEventListener('click', abortMatrixRain);
+        window.addEventListener('touchstart', abortMatrixRain);
+      }, 5000);
+    }
+
     // Global Etkileşim Dinleyicilerini Bağla
     window.addEventListener('keydown', handleMatrixInteraction);
     window.addEventListener('click', handleMatrixInteraction);
@@ -428,9 +540,12 @@
         if (val === 'boot' || val === 'start' || val === 'run') {
           if (idleTimer) clearTimeout(idleTimer);
           executeStandardBoot();
+        } else if (val === 'matrix') {
+          if (idleTimer) clearTimeout(idleTimer);
+          triggerMatrixRainSequence();
         } else {
           const errP = document.createElement('div');
-          errP.textContent = `zsh: command not found: ${val}. Type "boot" to start.`;
+          errP.textContent = `zsh: command not found: ${val}. Type "boot" or "matrix" to start.`;
           errP.className = "text-red-500 text-xs";
           bootText.appendChild(errP);
           commandInput.value = '';

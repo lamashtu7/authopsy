@@ -16,7 +16,7 @@ const {
   image = "/image.jpg",
 } = Astro.props;
 import HeroImage from "@/hero.png";
-import { ABOUT_ME, SITE_TITLE } from "@/consts";
+import vt220Font from "@/assets/fonts/vt220.ttf";
 ---
 
 <!-- Global Metadata -->
@@ -29,7 +29,7 @@ import { ABOUT_ME, SITE_TITLE } from "@/consts";
 <!-- Font preloads -->
 <link
   rel="preload"
-  href="/fonts/VCRosdNEUE.ttf"
+  href={vt220Font}
   as="font"
   type="font/ttf"
   crossorigin

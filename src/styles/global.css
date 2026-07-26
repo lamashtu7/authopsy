@@ -1,7 +1,7 @@
 /* 1. Şablonun Kendi Fontu (Sadece Başlıklar İçin) */
 @font-face {
   font-family: "VT220";
-  src: url("/fonts/vt220.ttf") format("truetype");
+  src: url("../assets/fonts/vt220.ttf") format("truetype");
   font-style: normal;
   font-display: swap;
 }
@@ -9,7 +9,7 @@
 /* 2. Senin Yeni Fontun - NORMAL */
 @font-face {
   font-family: "DejaVu Sans Mono";
-  src: url("/fonts/DejaVuSansMono.ttf") format("truetype");
+  src: url("../assets/fonts/DejaVuSansMono.ttf") format("truetype");
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -18,7 +18,7 @@
 /* 3. Senin Yeni Fontun - KALIN (Bold) */
 @font-face {
   font-family: "DejaVu Sans Mono";
-  src: url("/fonts/DejaVuSansMono-Bold.ttf") format("truetype");
+  src: url("../assets/fonts/DejaVuSansMono-Bold.ttf") format("truetype");
   font-weight: bold;
   font-style: normal;
   font-display: swap;
