@@ -1,0 +1,36 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Section from "@/components/Section.astro";
+
+const rawBase = import.meta.env.BASE_URL || '/';
+const basePath = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+---
+
+<Layout title="404 - SEGMENT_NOT_FOUND">
+  <Section title="404: ERROR_PAGE_NOT_FOUND">
+    <div class="w-full max-w-2xl mx-auto my-8 p-6 bg-black border-2 border-dashed border-[#ff0044] shadow-[0_0_30px_rgba(255,0,68,0.3)] font-mono text-center relative">
+      <div class="text-[#ff0044] text-xs font-bold uppercase tracking-widest mb-2 animate-pulse">
+        [ SYSTEM WARNING: MEMORY ADDRESS UNMAPPED ]
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-bold text-white mb-4 tracking-wider">
+        <span class="text-[#ff0044]">&gt;</span> 404_PAGE_NOT_FOUND
+      </h1>
+
+      <p class="text-gray-300 text-xs sm:text-sm mb-6 leading-relaxed border-l-2 border-[#ff0044] pl-4 text-left">
+        The requested address segment or subdomain memory dump could not be resolved by the kernel handler.
+        <br />
+        <span class="text-white/60 text-[11px]">// Error Code: 0x80004005 (E_FAIL)</span>
+      </p>
+
+      <div class="flex items-center justify-center gap-4 mt-6">
+        <a 
+          href={basePath}
+          class="nav-link-item inline-block px-5 py-2.5 border border-[#00ff66] text-[#00ff66] bg-[#00ff66]/10 hover:bg-[#00ff66]/20 shadow-[0_0_15px_rgba(0,255,102,0.3)] font-bold text-sm tracking-widest transition-all"
+        >
+          [ &gt; RETURN_TO_SYSTEM_ROOT ]
+        </a>
+      </div>
+    </div>
+  </Section>
+</Layout>

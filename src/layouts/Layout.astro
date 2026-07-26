@@ -40,7 +40,7 @@ const { title = SITE_TITLE, description = SITE_DESCRIPTION } = Astro.props;
       <div id="crt-custom-cursor" class="absolute top-0 left-0 origin-top-left transition-none select-none will-change-transform opacity-0">
         <!-- Kullanıcının yüklediği orijinal imleç görseli -->
         <img
-          src="/authopsy/cursor.png"
+          src={`${import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`}cursor.png`}
           alt=""
           draggable="false"
           width="20"

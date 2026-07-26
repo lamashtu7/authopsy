@@ -11,10 +11,13 @@ const { title, slug, excerpt, date, pinned = false } = Astro.props;
 
 // Tarihi terminal loglarına uygun hale getiriyoruz
 const formattedDate = date.toLocaleDateString("en-CA").replace(/-/g, '.'); 
+const rawBase = import.meta.env.BASE_URL || '/';
+const basePath = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+const postHref = `${basePath}blog/${slug}`;
 ---
 
 <a 
-  href={`/blog/${slug}`} 
+  href={postHref} 
   class={`blog-card group block w-full relative z-20 bg-black border-2 transition-all duration-300 ${
     pinned 
       ? 'pinned-blog-card border-[#ff2a55] shadow-[0_0_18px_rgba(255,42,85,0.35)]' 
