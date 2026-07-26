@@ -14,11 +14,14 @@ const basePath = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
   <article id="main-article-element" class={`pb-10 pt-6 grid place-items-center grid-cols-1 px-4 sm:px-6 ${pinned ? 'hidden' : ''}`}>
     
     <!-- Ana Terminal Penceresi (%85 Siyah Dikdörtgen - Pinli ise Kırmızı Sınır ve Kırmızı Glow) -->
-    <div class={`w-full max-w-[90vw] md:max-w-4xl bg-black/85 border-2 relative shadow-[0_0_20px_rgba(0,0,0,0.8)] ${
-      pinned 
-        ? 'border-[#ff2a55] shadow-[0_0_25px_rgba(255,42,85,0.35)]' 
-        : 'border-dashed border-[#1a9955]'
-    }`}>
+    <div 
+      id="post-terminal-window"
+      class={`w-full max-w-[90vw] md:max-w-4xl bg-black/85 border-2 relative shadow-[0_0_20px_rgba(0,0,0,0.8)] transition-all duration-300 ${
+        pinned 
+          ? 'border-[#ff2a55] shadow-[0_0_25px_rgba(255,42,85,0.35)]' 
+          : 'border-dashed border-[#1a9955]'
+      }`}
+    >
       
       <!-- Üst Bar (Terminal Title Bar) -->
       <div class={`flex items-center justify-between px-4 py-2 border-b-2 ${
@@ -32,10 +35,49 @@ const basePath = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
           {pinned && <span class="text-[#ff2a55] font-bold tracking-wider animate-pulse">[PINNED_LOG]</span>}
           <span>root@authopsy:~{Astro.url.pathname}</span>
         </div>
-        <div class={`font-mono text-[10px] sm:text-xs tracking-widest hidden sm:block ${
-          pinned ? 'text-[#ff2a55]' : 'text-[#00ff66] opacity-80'
+
+        <!-- İNTERAKTİF PENCERE KONTROL BUTONLARI (Varsayılan Tam Sade, Hover'da Buton Işığı) -->
+        <div class={`font-mono text-[10px] sm:text-xs flex items-center gap-1.5 z-30 select-none ${
+          pinned ? 'text-[#ff2a55]' : 'text-[#00ff66] opacity-90'
         }`}>
-          [ _ ] [ □ ] [ X ]
+          <button
+            id="post-window-minimize-btn"
+            type="button"
+            class={`transition-all duration-150 cursor-pointer px-1 py-0.5 border border-transparent ${
+              pinned 
+                ? 'hover:border-[#ff2a55] hover:bg-[#ff2a55]/20 hover:shadow-[0_0_8px_rgba(255,42,85,0.5)]' 
+                : 'hover:border-[#00ff66] hover:bg-[#00ff66]/15 hover:shadow-[0_0_8px_rgba(0,255,102,0.4)] hover:text-white'
+            }`}
+            title="Minimize (Giriş Ekranına Git)"
+          >
+            [ _ ]
+          </button>
+
+          <button
+            id="post-window-maximize-btn"
+            type="button"
+            class={`transition-all duration-150 cursor-pointer px-1 py-0.5 border border-transparent ${
+              pinned 
+                ? 'hover:border-[#ff2a55] hover:bg-[#ff2a55]/20 hover:shadow-[0_0_8px_rgba(255,42,85,0.5)]' 
+                : 'hover:border-[#00ff66] hover:bg-[#00ff66]/15 hover:shadow-[0_0_8px_rgba(0,255,102,0.4)] hover:text-white'
+            }`}
+            title="Toggle Fullscreen (Ekranı Genişlet)"
+          >
+            [ □ ]
+          </button>
+
+          <button
+            id="post-window-close-btn"
+            type="button"
+            class={`transition-all duration-150 cursor-pointer px-1 py-0.5 border border-transparent ${
+              pinned 
+                ? 'hover:border-[#ff2a55] hover:bg-[#ff2a55]/20 hover:shadow-[0_0_8px_rgba(255,42,85,0.5)]' 
+                : 'hover:border-[#ff0044] hover:text-[#ff0044] hover:bg-[#ff0044]/20 hover:shadow-[0_0_8px_rgba(255,0,68,0.5)]'
+            }`}
+            title="Close (Önceki Sayfaya Dön)"
+          >
+            [ X ]
+          </button>
         </div>
       </div>
 
@@ -386,8 +428,55 @@ const basePath = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
     });
   }
 
+  function initPostWindowControls() {
+    const minimizeBtn = document.getElementById("post-window-minimize-btn");
+    const maximizeBtn = document.getElementById("post-window-maximize-btn");
+    const closeBtn = document.getElementById("post-window-close-btn");
+    const windowEl = document.getElementById("post-terminal-window");
+
+    const rawBase = import.meta.env.BASE_URL || '/';
+    const basePath = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+
+    // 1. ALTA ALMA ([ _ ]): Giriş Ekranına (Home / BasePath) Gider
+    if (minimizeBtn) {
+      minimizeBtn.addEventListener("click", () => {
+        window.location.href = basePath;
+      });
+    }
+
+    // 2. TAM EKRAN ([ □ ]): Pencereyi ekranı neredeyse kaplayacak şekilde genişletir / eski haline getirir
+    if (maximizeBtn && windowEl) {
+      let isMaximized = false;
+      maximizeBtn.addEventListener("click", () => {
+        isMaximized = !isMaximized;
+        if (isMaximized) {
+          windowEl.classList.remove("max-w-[90vw]", "md:max-w-4xl");
+          windowEl.classList.add("max-w-[98vw]", "w-full", "my-1");
+          maximizeBtn.textContent = "[ ❐ ]";
+        } else {
+          windowEl.classList.remove("max-w-[98vw]", "my-1");
+          windowEl.classList.add("max-w-[90vw]", "md:max-w-4xl");
+          maximizeBtn.textContent = "[ □ ]";
+        }
+      });
+    }
+
+    // 3. ÇARPI ([ X ]): Blog posta gelmeden önceki sayfaya (history back) gönderir
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => {
+        if (window.history.length > 1 && document.referrer && document.referrer.includes(window.location.host)) {
+          window.history.back();
+        } else {
+          window.location.href = `${basePath}blog/`;
+        }
+      });
+    }
+  }
+
   initPinLockSystem();
+  initPostWindowControls();
   document.addEventListener('astro:page-load', () => {
     initPinLockSystem();
+    initPostWindowControls();
   });
 </script>
