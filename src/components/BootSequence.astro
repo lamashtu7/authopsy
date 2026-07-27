@@ -1,5 +1,13 @@
 ---
 // Boot Sequence Bileşeni - Matrix Easter Egg (Instant Knock Text + Preloaded Crisp WAV/MP3 Knock Audio)
+import machineSound from "@/assets/sounds/machine.mp3?url";
+import knockWav from "@/assets/sounds/knock.wav?url";
+import knockMp3 from "@/assets/sounds/knock.mp3?url";
+import startupMp3 from "@/assets/sounds/startup.mp3?url";
+import key1 from "@/assets/sounds/keyboard1.mp3?url";
+import key2 from "@/assets/sounds/keyboard2.mp3?url";
+import key3 from "@/assets/sounds/keyboard3.mp3?url";
+import key4 from "@/assets/sounds/keyboard4.mp3?url";
 ---
 
 <script is:inline>
@@ -31,11 +39,20 @@
     />
   </div>
 
-  <!-- HTML DOM PRELOADED AUDIO ELEMENTS (Garantili Ses Oynatma) -->
+</div>
+
+<!-- HTML DOM PRELOADED AUDIO ELEMENTS (Kalıcı Ses Kapsayıcısı - boot-screen temizlense de ses kesilmez) -->
+<div id="persistent-boot-audio" class="hidden">
   <audio id="knock-audio-sample" preload="auto">
-    <source src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/sounds/knock.wav`} type="audio/wav" />
-    <source src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/sounds/knock.mp3`} type="audio/mpeg" />
+    <source src={knockWav} type="audio/wav" />
+    <source src={knockMp3} type="audio/mpeg" />
   </audio>
+  <audio id="machine-audio-sample" preload="auto" src={machineSound}></audio>
+  <audio id="startup-audio-sample" preload="auto" src={startupMp3}></audio>
+  <div id="audio-key-1" data-src={key1} class="hidden"></div>
+  <div id="audio-key-2" data-src={key2} class="hidden"></div>
+  <div id="audio-key-3" data-src={key3} class="hidden"></div>
+  <div id="audio-key-4" data-src={key4} class="hidden"></div>
 </div>
 
 <style is:global>
@@ -104,9 +121,70 @@
     100% { opacity: 0; visibility: hidden; }
   }
   
-  .crt-text-glow {
-    text-shadow: 0 0 4px rgba(0, 255, 102, 0.65), 0 0 1px rgba(0, 255, 102, 0.9);
+  /* --- RETRO TERMINAL OSD "NO INPUT SIGNAL" STİLLERİ (GLOBAL) --- */
+  .osd-crt-container {
+    position: fixed !important;
+    top: 45% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    font-family: "VT220", "DejaVu Sans Mono", monospace !important;
+    filter: url("#crt-barrel-distort") blur(0.4px) !important;
+    will-change: filter, transform;
+    transform-style: preserve-3d;
+    color: #ff0044 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    max-width: 32rem !important;
+    width: 90% !important;
+    z-index: 99999999 !important;
+    pointer-events: none !important;
   }
+
+  .osd-signal-title {
+    font-family: "VT220", monospace !important;
+    color: #ff0044 !important;
+    font-size: clamp(1.2rem, 3vw, 2rem) !important;
+    line-height: 1.2 !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.25em !important;
+    text-align: center !important;
+    text-shadow: 
+      0 0 16px rgba(255, 0, 68, 0.95), 
+      0 0 32px rgba(255, 0, 68, 0.6), 
+      0 0 4px #ff0044 !important;
+    animation: osdBlinkPulse 1.8s ease-in-out infinite !important;
+    margin-bottom: 0.75rem !important;
+  }
+
+  .osd-signal-body {
+    color: #9ca3af !important;
+    font-size: clamp(0.65rem, 1.4vw, 0.75rem) !important;
+    letter-spacing: 0.08em !important;
+    text-align: center !important;
+    opacity: 0.85 !important;
+    line-height: 1.5 !important;
+  }
+
+  .osd-f5-prompt {
+    font-family: "VT220", monospace !important;
+    color: rgba(255, 0, 68, 0.85) !important;
+    font-size: 0.65rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+    text-shadow: 0 0 8px rgba(255, 0, 68, 0.6) !important;
+    animation: osdBlinkPulse 1.2s ease-in-out infinite !important;
+    margin-top: 1.25rem !important;
+    text-transform: uppercase !important;
+  }
+
+  @keyframes osdBlinkPulse {
+    0%, 100% { opacity: 1; filter: brightness(120%); }
+    50% { opacity: 0.25; filter: brightness(50%); }
+  }
+
 </style>
 
 <script>
@@ -521,6 +599,141 @@
     window.addEventListener('click', handleMatrixInteraction);
     window.addEventListener('touchstart', handleMatrixInteraction);
 
+    // --- SUDO RM -RF / EASTER EGG (Sistem Yıkım Sekansı) ---
+    function triggerRmRfEasterEgg() {
+      easterEggActive = true;
+      commandInput.disabled = true;
+      welcomeBanner.style.display = 'none';
+      bootInputContainer.style.display = 'none';
+      bootText.innerHTML = '';
+
+      // Machine.mp3 ağır makine/sistem çöküş sesini anında oynat
+      try {
+        const machineAudio = document.getElementById('machine-audio-sample') as HTMLAudioElement;
+        if (machineAudio) {
+          machineAudio.currentTime = 0;
+          machineAudio.volume = 1.0;
+          const p = machineAudio.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch((err) => {
+              console.error("Machine audio play error:", err);
+              const fallback = new Audio(machineSound);
+              fallback.volume = 1.0;
+              fallback.play().catch(() => {});
+            });
+          }
+        } else {
+          const fallback = new Audio(machineSound);
+          fallback.volume = 1.0;
+          fallback.play().catch(() => {});
+        }
+      } catch (e) {}
+
+      const rmLines = [
+        "rm: removing directory '/bin/bash'",
+        "rm: removing directory '/bin/sh'",
+        "rm: removing directory '/boot/vmlinuz-6.12.9-authopsy'",
+        "rm: removing directory '/boot/initrd.img-6.12.9'",
+        "rm: removing directory '/dev/sda1'",
+        "rm: removing directory '/dev/nvme0n1p2'",
+        "rm: removing directory '/etc/shadow'",
+        "rm: removing directory '/etc/passwd'",
+        "rm: removing directory '/etc/fstab'",
+        "rm: removing directory '/etc/sudoers'",
+        "rm: removing directory '/etc/systemd/system'",
+        "rm: removing directory '/etc/network/interfaces'",
+        "rm: removing directory '/home/root/.ssh/authorized_keys'",
+        "rm: removing directory '/lib/x86_64-linux-gnu/libc.so.6'",
+        "rm: removing directory '/lib/modules/6.12.9-authopsy/kernel'",
+        "rm: removing directory '/lib64/ld-linux-x86-64.so.2'",
+        "rm: removing directory '/media/quantum_drive'",
+        "rm: removing directory '/mnt/backup_core'",
+        "rm: removing directory '/opt/authopsy/neural_weights.bin'",
+        "rm: removing directory '/proc/sys/kernel/panic'",
+        "rm: removing directory '/proc/sys/fs/file-max'",
+        "rm: removing directory '/root/.bashrc'",
+        "rm: removing directory '/root/.config'",
+        "rm: removing directory '/sbin/init'",
+        "rm: removing directory '/sbin/modprobe'",
+        "rm: removing directory '/sys/kernel/debug'",
+        "rm: removing directory '/sys/firmware/efi'",
+        "rm: removing directory '/usr/bin/sudo'",
+        "rm: removing directory '/usr/bin/python3'",
+        "rm: removing directory '/usr/lib/x86_64-linux-gnu'",
+        "rm: removing directory '/usr/local/bin/node'",
+        "rm: removing directory '/var/log/syslog'",
+        "rm: removing directory '/var/lib/dpkg/status'",
+        "rm: removing directory '/var/spool/cron'",
+        "rm: cannot remove '/sys/firmware/efi/efivars/NVRAM': Operation not permitted",
+        "rm: cannot remove '/proc/kcore': Permission denied",
+        "bash: /bin/rm: No such file or directory",
+        "bash: /bin/ls: No such file or directory",
+        "bash: /bin/cat: No such file or directory",
+        "INIT: Id '1' respawning too fast: disabled for 5 minutes",
+        "KERNEL PANIC: Attempted to kill init! exitcode=0x0000000b",
+        "KERNEL PANIC: Fatal Exception in Interrupt! exitcode=0x0000000b",
+        "CRITICAL: Primary system bus unmapped. Hardware halt initiated.",
+        "CRITICAL: Neural interconnect bridge collapsed.",
+        "KERNEL PANIC: SYSTEM DESTROYED. PRESS F5 TO RECOVER HARDWARE.",
+        "System halted."
+      ];
+
+      let index = 0;
+      function printRmLine() {
+        if (index < rmLines.length) {
+          const div = document.createElement('div');
+          const isPanic = rmLines[index].includes("KERNEL PANIC") || rmLines[index].includes("halted") || rmLines[index].includes("CRITICAL");
+          div.className = isPanic 
+            ? "text-red-500 font-bold text-sm md:text-base font-mono" 
+            : "text-white text-sm md:text-base font-mono";
+          div.textContent = rmLines[index];
+          bootText.appendChild(div);
+          
+          // Ekranı otomatik en aşağı kaydır ki son KERNEL PANIC satırları görünsün
+          bootTextContainer.scrollTop = bootTextContainer.scrollHeight;
+          bootScreen.scrollTop = bootScreen.scrollHeight;
+
+          index++;
+          setTimeout(printRmLine, Math.random() * 50 + 25);
+        } else {
+          // Otomatik en alta kaydır
+          bootTextContainer.scrollTop = bootTextContainer.scrollHeight;
+          bootScreen.scrollTop = bootScreen.scrollHeight;
+
+          // Sistem tamamen silindi: Kırmızı KERNEL PANIC satırları okunsun diye 2.5 saniye ekranda bekle!
+          setTimeout(() => {
+            bootScreen.innerHTML = '';
+            bootScreen.className = "fixed inset-0 w-screen h-[100dvh] bg-black z-[999999] flex flex-col items-center justify-center text-center p-4 select-none cursor-none overflow-hidden box-border crt-barrel-active";
+            
+            const osdBox = document.createElement('div');
+            osdBox.className = "osd-crt-container";
+            osdBox.style.cssText = "position: fixed !important; top: 45% !important; left: 50% !important; transform: translate(-50%, -50%) !important; color: #ff0044 !important; text-shadow: 0 0 16px rgba(255,0,68,0.95), 0 0 32px rgba(255,0,68,0.6) !important; text-align: center !important; z-index: 99999999 !important; font-family: 'VT220', monospace !important; width: 90% !important; max-width: 32rem !important; margin: 0 !important; padding: 0 !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;";
+            
+            osdBox.innerHTML = `
+              <div style="color: #ff0044 !important; font-size: clamp(1.2rem, 3vw, 2rem) !important; font-weight: bold !important; letter-spacing: 0.2em !important; padding-left: 0.2em !important; text-align: center !important; text-shadow: 0 0 16px rgba(255,0,68,0.95), 0 0 32px rgba(255,0,68,0.6) !important; animation: osdBlinkPulse 1.8s ease-in-out infinite !important; margin-bottom: 0.75rem !important; width: 100% !important;">
+                NO INPUT SIGNAL
+              </div>
+              <div style="color: #9ca3af !important; font-size: clamp(0.65rem, 1.4vw, 0.75rem) !important; letter-spacing: 0.08em !important; opacity: 0.85 !important; line-height: 1.5 !important; text-align: center !important; width: 100% !important;">
+                <div>SYSTEM_ALERT: ANALOG SIGNAL LOST [0x000000FF]</div>
+                <div>CHECK VIDEO CABLE (VGA-PORT 1) OR REBOOT HOST</div>
+              </div>
+              <div style="color: rgba(255, 0, 68, 0.85) !important; font-size: 0.65rem !important; font-weight: bold !important; letter-spacing: 0.08em !important; text-shadow: 0 0 8px rgba(255, 0, 68, 0.6) !important; animation: osdBlinkPulse 1.2s ease-in-out infinite !important; margin-top: 1.25rem !important; text-transform: uppercase !important; text-align: center !important; width: 100% !important;">
+                [ PRESS F5 TO REBOOT HARDWARE ]
+              </div>
+            `;
+            bootScreen.appendChild(osdBox);
+
+            // Tüm klavye ve tıklama olaylarını kitle (sayfa yenilenmeden asla geçilemez)
+            window.addEventListener('keydown', (e) => e.stopPropagation(), true);
+            window.addEventListener('click', (e) => e.stopPropagation(), true);
+            window.addEventListener('touchstart', (e) => e.stopPropagation(), true);
+          }, 1000);
+        }
+      }
+
+      printRmLine();
+    }
+
     // Komut Satırı İnaktivite Zamanlayıcısı
     commandInput.addEventListener('input', resetIdleTimerOnInput);
     commandInput.addEventListener('keydown', (e) => {
@@ -543,9 +756,12 @@
         } else if (val === 'matrix') {
           if (idleTimer) clearTimeout(idleTimer);
           triggerMatrixRainSequence();
+        } else if (val.includes('rm -rf') || val === 'sudo rm' || val === 'rm /') {
+          if (idleTimer) clearTimeout(idleTimer);
+          triggerRmRfEasterEgg();
         } else {
           const errP = document.createElement('div');
-          errP.textContent = `zsh: command not found: ${val}. Type "boot" or "matrix" to start.`;
+          errP.textContent = `zsh: command not found: ${val}. Type "boot" to start.`;
           errP.className = "text-red-500 text-xs";
           bootText.appendChild(errP);
           commandInput.value = '';
